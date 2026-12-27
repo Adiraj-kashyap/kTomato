@@ -58,3 +58,5 @@ One row when a feature or a tech choice is added, replaced or switched off. Newe
 | Date | Module | Now in use | Replaced | Why, with the number if measured |
 |---|---|---|---|---|
 | 27 Dec 2026 | M00 | Evidence folder and `scripts/compare.js` | reasons without numbers | Choices can be checked, not only claimed |
+| 27 Dec 2026 | M01 | Fastify app, `pg` pool, three Redis clients | nothing | First version. No speed comparison, not measured |
+| 27 Dec 2026 | M01 | Row level security on every table, no policies | tables open to the Supabase REST API roles | Safety. The app is the table owner, so its queries are not restricted |

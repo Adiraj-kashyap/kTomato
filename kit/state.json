@@ -7,7 +7,9 @@
       "finished": "27 Dec, 15:34"
     },
     "M01": {
-      "status": "todo"
+      "status": "active",
+      "started": "27 Dec, 15:46",
+      "note": "Code, tests, log and learn notes finished and pushed. Tests and local contract check pass. Left, needs user: Render web service (docs/DEPLOY.md steps 4 to 6), PUBLIC_URL and a localhost DATABASE_URL in .env. Exact next step: npx -y -p node@22 node kit/kit.mjs done (Node 24 on Windows crashes on exit), then commit and push."
     },
     "M02": {
       "status": "todo"

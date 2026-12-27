@@ -1,0 +1,36 @@
+import { buildApp } from '../src/app.js';
+import { loadConfig } from '../src/config.js';
+import { migrate } from '../src/db/migrate.js';
+import { createDb } from '../src/db/pool.js';
+import { createRedis } from '../src/redis.js';
+
+export function testConfig() {
+  const config = { ...loadConfig(), logLevel: 'silent' };
+  for (const url of [config.databaseUrl, config.redisUrl]) {
+    if (!['localhost', '127.0.0.1'].includes(new URL(url).hostname)) throw new Error('Tests write data, so DATABASE_URL and REDIS_URL must point at localhost. Fix .env, see .env.example');
+  }
+  return config;
+}
+
+export function openDb(t) {
+  const db = createDb(testConfig());
+  t.after(() => db.close());
+  return db;
+}
+
+// Does not touch the database, so overrides may point at servers that are down.
+export async function openApp(t, overrides = {}) {
+  const config = { ...testConfig(), ...overrides };
+  const db = createDb(config);
+  const redis = createRedis(config);
+  const app = await buildApp({ config, db, redis });
+  t.after(async () => { await app.close(); redis.close(); await db.close(); });
+  return { app, db, redis, config };
+}
+
+// Usage: const { app, db, redis } = await testApp(t). Everything closes when the test ends.
+export async function testApp(t, overrides) {
+  const parts = await openApp(t, overrides);
+  await migrate(parts.db);
+  return parts;
+}
