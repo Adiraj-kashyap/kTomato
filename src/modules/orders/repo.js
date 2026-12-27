@@ -50,23 +50,31 @@ export async function insertOrder(client, order, actorRole) {
   return created;
 }
 
+// Only what the rules need. Reading all columns costs CPU, and most of them are times.
 export async function lockOrder(client, id) {
-  const [order] = await client.query('SELECT * FROM orders WHERE id = $1 FOR UPDATE', [id]);
+  const [order] = await client.query(`
+    SELECT id, status, payment_status, customer_id, restaurant_id, rider_id, total_paise, eval_batch FROM orders WHERE id = $1 FOR UPDATE`, [id]);
   return order;
 }
 
-// Call it with the order locked and the move checked.
+// Call it with the order locked and the move checked. Returns the order as findOrder does.
+// A statement does not see its own insert, so the new event is added to the timeline by hand.
 // clock_timestamp(), because now() is when the transaction began, which can be before the wait for the lock.
 export async function moveOrder(client, { id, to, actor, reason }) {
   const time = TIME_COLUMN[to];
-  await client.query(`
+  const [order] = await client.query(`
     WITH moved AS (
       UPDATE orders SET status = $2, ${time} = clock_timestamp(),
              payment_status = CASE WHEN $2 = 'CANCELLED' AND payment_status = 'PAID' THEN 'REFUND_DUE' ELSE payment_status END
-      WHERE id = $1 RETURNING id, ${time} AS at
+      WHERE id = $1 RETURNING *
+    ), event AS (
+      INSERT INTO order_events (order_id, type, data, actor_role, actor_id, at)
+      SELECT id, 'STATUS', $3, $4, $5, ${time} FROM moved RETURNING id, type, data, at
     )
-    INSERT INTO order_events (order_id, type, data, actor_role, actor_id, at)
-    SELECT id, 'STATUS', $3, $4, $5, at FROM moved`, [id, to, JSON.stringify({ status: to, reason }), actor.role, actor.id]);
+    SELECT moved.*, (SELECT json_agg(json_build_object('type', e.type, 'data', e.data, 'at', e.at) ORDER BY e.id)
+                     FROM (SELECT id, type, data, at FROM order_events WHERE order_id = $1 UNION ALL SELECT * FROM event) e) AS timeline
+    FROM moved`, [id, to, JSON.stringify({ status: to, reason }), actor.role, actor.id]);
+  return order;
 }
 
 export const freeRiderSlot = (client, riderId) => client.query('UPDATE riders SET load = load - 1 WHERE id = $1', [riderId]);

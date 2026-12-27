@@ -75,6 +75,7 @@ export async function accept(deps, riderId, offerId) {
   const offer = await ownOffer(db, riderId, offerId);
   const order = await acceptOffer(db, offer);
   if (!order) return refuse(db, offerId);
+  deps.queue.answered(offerId);
   await Promise.all([
     afterCommit(() => redis.commands.sadd(keys.riderOrders(riderId), order.id)),
     publishOrder(deps, order),
@@ -85,6 +86,7 @@ export async function accept(deps, riderId, offerId) {
 export async function decline(deps, riderId, offerId) {
   const offer = await ownOffer(deps.db, riderId, offerId);
   if (!await closeOffer(deps.db, offer, 'DECLINED')) await refuse(deps.db, offerId);
+  deps.queue.answered(offerId);
   await passOn(deps, offer, riderId);
   return { offer_id: offer.id, order_id: offer.order_id, status: 'DECLINED' };
 }
