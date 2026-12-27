@@ -19,4 +19,4 @@ test('crosses the date line the short way', () =>
   near(distanceM({ lat: 0, lng: 179.5 }, { lat: 0, lng: -179.5 }), 111195, 1));
 
 test('opposite points give half the circumference, not NaN', () =>
-  near(distanceM({ lat: 3.98, lng: 179.21 }, { lat: -3.98, lng: -0.79 }), 20015115, 5));
+  near(distanceM({ lat: 3.98, lng: 179.21 }, { lat: -3.98, lng: 179.21 - 180 }), 20015115, 5));
