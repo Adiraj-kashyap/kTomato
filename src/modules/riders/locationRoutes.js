@@ -31,7 +31,7 @@ export function locationRoutes(app, deps) {
   app.post('/api/riders/:id/location', { onRequest: self, config: limit(LIMITS.location), schema }, async (req) => {
     const { lat = req.body.latitude, lng = req.body.longitude, ts } = req.body;
     const id = req.params.id.toLowerCase(); // Postgres ignores the case of a UUID, Redis keys do not
-    const ping = await recordPing(redis.commands, { id, lat, lng, ts: typeof ts === 'number' ? ts : Date.parse(ts) });
+    const ping = await recordPing(redis.commands, { id, lat, lng, ts: typeof ts === 'string' ? Date.parse(ts) : ts });
     if (ping?.cameOnline) await wakeWaiting(deps, { lat, lng }, MAX_CAPACITY);
     return { ok: true };
   });

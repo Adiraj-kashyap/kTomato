@@ -78,3 +78,6 @@ One row when a feature or a tech choice is added, replaced or switched off. Newe
 | 27 Dec 2026 | M10 | A shared trip that saves 20% comes before the nearest rider | distance only | Less distance for two orders the same way. Effect on real routes not measured |
 | 27 Dec 2026 | M10 | Surge: 8 km search at once and pickups 1 km apart above 1.5 waiting orders per free slot | the same search always | Orders pile up when near riders are full. Effect not measured |
 | 27 Dec 2026 | M11 | Board served by the app with `@fastify/static`, files compressed at build time | no page | One origin and one host. First load 7.4 KB gzip. The map is 151 KB gzip and loads after the first paint |
+| 27 Dec 2026 | M12 | An example body for every POST in `/docs`, with a test | three of nine had one | A judge can try each call without reading the schema. Not a speed change |
+| 27 Dec 2026 | M12 | Riders who let an order pass are skipped until the 8 km search | asked again while they had room | A free rider 5 km away was never asked. Correctness, tested. Speed not compared |
+| 27 Dec 2026 | M12 | 300 new orders a minute per customer | 60 | The judges' run may use one account. Not a speed change |

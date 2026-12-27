@@ -1,4 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises';
+import { afterCommit } from '../../lib/afterCommit.js';
 import { keys } from '../../redis.js';
 import { findOrders } from './repo.js';
 import { isFinished, livePositions, stageOf, toMessage } from './state.js';
@@ -84,6 +85,10 @@ export function createGateway({ db, redis }) {
     for (const viewer of group.viewers) send(viewer, message);
   }
 
+  // Redis may have lost its data since the rider accepted. Without this list a ping does not know whom to tell.
+  const relink = (orders) => afterCommit(() => Promise.all(orders.filter((order) => order.rider_id && !isFinished(order))
+    .map((order) => redis.commands.sadd(keys.riderOrders(order.rider_id), order.id))));
+
   // Keeps the ETA moving while nothing happens, and repairs what a lost message left behind: Postgres has the truth.
   async function tick() {
     const quiet = new Set();
@@ -95,6 +100,7 @@ export function createGateway({ db, redis }) {
     if (!groups.size) return;
     const orders = await findOrders(db, [...groups.keys()]);
     for (const order of orders) if (groups.has(order.id)) learn(groups.get(order.id), order);
+    await relink(orders);
     const positions = await livePositions(redis.commands, orders);
     for (const order of orders) {
       const stage = stageOf(order.status, order.rider_id);

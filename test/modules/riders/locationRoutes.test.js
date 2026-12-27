@@ -22,6 +22,14 @@ test('a ping is stored without touching Postgres, by either field name', async (
   assert.equal(query.mock.callCount(), 0);
 });
 
+test('a ts that is not a time is ignored, whatever its type', async (t) => {
+  const { app } = await testApp(t);
+  const { riders: [rider] } = await createActors(app, { riders: 1 });
+  for (const ts of [{ toString: 1, valueOf: 1 }, {}, [], null, true, 'x', '']) {
+    assert.equal((await ping(app, rider, { ...here, ts })).statusCode, 200, JSON.stringify(ts));
+  }
+});
+
 test('bad coordinates are 400, the edges of the world are not', async (t) => {
   const { app } = await testApp(t);
   const { riders: [rider] } = await createActors(app, { riders: 1 });

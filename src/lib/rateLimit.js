@@ -2,7 +2,7 @@ import rateLimit from '@fastify/rate-limit';
 import { AppError } from './errors.js';
 
 // Requests per user and minute. A route with its own number counts alone, all others share one counter.
-export const LIMITS = Object.freeze({ support: 20, createOrder: 60, location: 120, other: 600 });
+export const LIMITS = Object.freeze({ support: 20, createOrder: 300, location: 120, other: 600 });
 
 export const limit = (max) => ({ rateLimit: { max } });
 

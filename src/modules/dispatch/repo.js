@@ -54,18 +54,20 @@ async function reserveFirst(client, ranked) {
 }
 
 // Transaction A of dispatch.sql. near is [{ id, distanceM }] from Redis. batchPickupM is how far apart two pickups of one trip may be, 0 for no batching.
+// freshOnly leaves out riders who already let this order pass, so that a wider search gets its turn.
 // outcome: OFFERED, CLOSED (nothing to do for this order), FULL (nobody has room), or BUSY (others took the room first).
-export const offerOrder = (db, orderId, near, { ttlSeconds, batchPickupM }) => db.tx(async (client) => {
+export const offerOrder = (db, orderId, near, { ttlSeconds, batchPickupM, freshOnly }) => db.tx(async (client) => {
   const order = await lockOrder(client, orderId);
   if (order?.status !== 'READY' || order.rider_id) return { outcome: 'CLOSED' };
   // Its own statement: only a query that starts after the lock sees what the last holder committed.
   if ((await client.query("SELECT 1 FROM offers WHERE order_id = $1 AND status = 'PENDING'", [orderId])).length) return { outcome: 'CLOSED' };
-  const candidates = await client.query(`
+  const free = await client.query(`
     SELECT r.id, c.distance_m, u.eval_batch,
            (SELECT count(*)::int FROM offers f WHERE f.order_id = $1 AND f.rider_id = r.id) AS past_offers,
            ${batchPickupM ? HELD : 'NULL'} AS held
     FROM unnest($2::uuid[], $3::int[]) AS c(id, distance_m) JOIN riders r ON r.id = c.id JOIN users u ON u.id = r.id
     WHERE r.load < r.capacity`, [orderId, near.map((rider) => rider.id), near.map((rider) => rider.distanceM)]);
+  const candidates = freshOnly ? free.filter((rider) => !rider.past_offers) : free;
   if (!candidates.length) return { outcome: 'FULL' };
   const rider = await reserveFirst(client, rank(candidates, order, { batchPickupM }));
   if (!rider) return { outcome: 'BUSY' };

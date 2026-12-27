@@ -20,6 +20,8 @@ const REFUSALS = {
 async function followUp(deps, order) {
   const { status, rider_id } = order;
   if (status === 'READY') return deps.queue.dispatch([order.id]);
+  // Accept did this already. Again, in case Redis lost its data since then.
+  if (status === 'PICKED_UP') return afterCommit(() => deps.redis.commands.sadd(keys.riderOrders(rider_id), order.id));
   if (status !== 'DELIVERED' && status !== 'CANCELLED') return;
   if (rider_id) await afterCommit(() => deps.redis.commands.srem(keys.riderOrders(rider_id), order.id));
   if (status === 'DELIVERED') return wakeNearRider(deps, rider_id, 1);

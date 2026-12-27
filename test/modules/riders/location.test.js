@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { findNear, forgetSilent, isOnline, recordLocation } from '../../../src/modules/riders/location.js';
+import { findNear, forgetSilent, positionsOf, recordLocation } from '../../../src/modules/riders/location.js';
 import { createRedis, keys } from '../../../src/redis.js';
 import { testConfig } from '../../helpers.js';
 
@@ -38,10 +38,11 @@ test('findNear: nearest first, without silent riders, limited after the filter',
 test('a rider is online for exactly 60 s after a ping', async (t) => {
   const redis = open(t);
   const id = randomUUID();
-  assert.equal(await isOnline(redis, id, T0), false);
+  const onlineAt = async (now) => (await positionsOf(redis, [id], now))[0]?.online;
+  assert.equal(await onlineAt(T0), undefined);
   await recordLocation(redis, [{ id, ...place() }], T0);
-  assert.equal(await isOnline(redis, id, T0 + 60 * SECOND), true);
-  assert.equal(await isOnline(redis, id, T0 + 60 * SECOND + 1), false);
+  assert.equal(await onlineAt(T0 + 60 * SECOND), true);
+  assert.equal(await onlineAt(T0 + 60 * SECOND + 1), false);
 });
 
 test('longitude and latitude are not swapped', async (t) => {

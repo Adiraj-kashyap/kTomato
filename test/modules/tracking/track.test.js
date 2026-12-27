@@ -129,6 +129,20 @@ test('a ping reaches every order the rider carries, asks Postgres nothing', asyn
   streams.forEach((s) => s.close());
 });
 
+test('after Redis lost its data, pickup or the next tick brings the live position back', async (t) => {
+  const w = await world(t);
+  const id = await w.assigned();
+  const s = await w.track(id, w.customer);
+  await w.redis.commands.del(keys.riderOrders(w.rider.id));
+  await w.gateway.tick();
+  await w.ping(12.975);
+  await next(s, (e) => e.type === 'location' && e.rider.lat === 12.975, 'a location after the tick');
+  await w.redis.commands.del(keys.riderOrders(w.rider.id));
+  await w.move(id, 'PICKED_UP', w.rider);
+  await w.ping(12.976);
+  await next(s, (e) => e.type === 'location' && e.rider.lat === 12.976, 'a location after pickup');
+});
+
 test('a ping of a rider who does not have the order is not shown to its customer', async (t) => {
   const w = await world(t, { riders: 2 });
   const id = await w.assigned();

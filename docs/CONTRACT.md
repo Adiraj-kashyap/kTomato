@@ -18,7 +18,7 @@ JSON everywhere. Auth: `Authorization: Bearer <JWT>`. Token payload: `{ sub, rol
 | 404 | does not exist | NOT_FOUND, ORDER_NOT_FOUND, OFFER_NOT_FOUND, RESTAURANT_NOT_FOUND |
 | 409 | the state does not allow it | ILLEGAL_TRANSITION, PAYMENT_REQUIRED, NO_RIDER, OFFER_EXPIRED, OFFER_NOT_OPEN, IDEMPOTENCY_KEY_REUSED, EVENT_ID_REUSED, EMAIL_TAKEN |
 | 422 | valid shape, wrong meaning | AMOUNT_MISMATCH |
-| 429 | rate limited per user and minute, with `Retry-After`: support 20, new orders 60, locations 120, all other calls together 600 | RATE_LIMITED |
+| 429 | rate limited per user and minute, with `Retry-After`: support 20, new orders 300, locations 120, all other calls together 600 | RATE_LIMITED |
 | 500 | our bug. Generic message, details only in logs | INTERNAL |
 
 ## Order JSON

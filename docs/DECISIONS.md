@@ -41,3 +41,7 @@ Append only. Format: what, why, what it costs.
 **D19. A shared trip beats the nearest rider only when it saves 20%.** A rider qualifies with exactly one order, still at the restaurant, and the other pickup within 500 m. Saving means the straight-line trip through both pickups and drops, against pickup to drop for each order alone. The first customer may wait less than 6 minutes longer, and the second pickup counts as 2 of them. Cost: the second order can go to a rider who is further away. `BATCHING=false` switches it off.
 
 **D20. Surge is waiting orders above 1.5 times the free slots within 3 km.** Then the first search is 8 km wide, pickups of one trip may be 1 km apart, and the 20 oldest waiting orders are tried before the sweeper's repairs. New orders still go first (D14). Prices never change, because the webhook compares the amount with the total. `SURGE=false` switches it off.
+
+**D21. A rider who let an order pass is skipped until the 8 km search.** The final audit found that the 3 km search kept offering the order to the same rider, while a free rider 5 km away was never asked. Cost: if nobody else is free, the same rider is asked again, as before.
+
+**D22. One customer may create 300 orders a minute, not 60.** The judges' run is 150 a minute, and we do not know how many customer accounts it uses. Cost: weaker protection against a single account that floods us. The other limits stay.

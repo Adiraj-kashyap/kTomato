@@ -51,6 +51,23 @@ test('a late accept is refused before any expiry job ran', async (t) => {
   assert.deepEqual([(await w.offersOf(id))[0].status, (await w.order(id)).rider_id], ['PENDING', null]);
 });
 
+test('a rider who let the order pass does not hide a free rider further away', async (t) => {
+  const w = await world(t, { riders: 2 });
+  const { lat, lng } = (await w.db.query('SELECT lat, lng FROM users WHERE id = $1', [w.restaurant.id]))[0];
+  const [near, far] = w.riders;
+  await w.post(`/api/riders/${near.id}/location`, near, { lat, lng });
+  await w.post(`/api/riders/${far.id}/location`, far, { lat: lat + 0.045, lng }); // 5 km, outside the first ring
+  const id = await w.ready();
+  const asked = [];
+  for (let i = 0; i < 3; i++) {
+    await dispatchOrder(w.deps, { orderId: id });
+    const offer = await w.liveOffer(id);
+    asked.push(offer.rider_id);
+    assert.equal((await w.answer(w.riders.find((r) => r.id === offer.rider_id), offer, 'decline')).statusCode, 200);
+  }
+  assert.deepEqual(asked, [near.id, far.id, near.id]);
+});
+
 test('only online riders within 8 km, and the nearer one wins', async (t) => {
   const w = await world(t, { riders: 2 });
   const far = await w.ready(12);

@@ -2,7 +2,7 @@
 
 ## Shape
 
-One Node process, split into modules that talk through functions, a queue and pub/sub. `ROLE=all|api|worker` picks what a process runs, so the same image can later become several services.
+One Node process, split into modules that talk through functions, a queue and pub/sub. API, worker and sweeper run together. Splitting them needs a switch in `server.js`, which does not exist yet.
 
 ```mermaid
 flowchart LR
@@ -57,7 +57,6 @@ web/                   M11 only
 | `riders:seen` | sorted set | rider id scored by last ping, in ms |
 | `rider:{id}:loc` | hash | lat, lng, ts, client_ts, speed. Expires after 1 hour |
 | `rider:{id}:orders` | set | order ids being carried, so a ping knows whom to notify |
-| `order:{id}:live` | hash | stage, and the parts of an assigned order that a ping needs. Expires after 1 hour, rebuilt from Postgres |
 | `surge:areas` | hash | restaurant id to waiting orders, free slots, ratio. Rewritten every 10 s, expires after 30 s |
 | `limit:...` | counter | requests of one user in the current minute |
 | `ch:order:{id}` | channel | updates for one order |
@@ -95,5 +94,5 @@ Capacity works the same way: `load` includes open offers, is raised by a conditi
 
 - 50,000 orders a day is about 0.6 a second on average, and perhaps 5 a second at dinner. Locations are the real load: 2,000 riders at one ping per 5 s is 400 writes a second.
 - Pings never reach Postgres. Each is one Redis round trip with a fixed number of O(log n) commands.
-- Next steps when one box is not enough: run `ROLE=worker` separately, add API instances behind a balancer (SSE works on any instance because fan-out is Redis pub/sub), then split `geo:riders` by city.
+- Next steps when one box is not enough: run the worker as its own service, add API instances behind a balancer (SSE works on any instance because fan-out is Redis pub/sub), then split `geo:riders` by city.
 - The queue absorbs a spike: READY returns instantly and dispatch latency grows instead of requests failing.

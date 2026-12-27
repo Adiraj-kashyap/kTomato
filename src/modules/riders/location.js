@@ -84,8 +84,6 @@ export async function positionsOf(redis, ids, now = Date.now()) {
   });
 }
 
-export const isOnline = async (redis, id, now = Date.now()) => online(await redis.zscore(keys.seen, id), now);
-
 export const countOnline = (redis, now = Date.now()) => redis.zcount(keys.seen, now - OFFLINE_MS, '+inf');
 
 // Queries already ignore silent riders, but each one they must skip makes every search slower. The weights keep each position as it is
