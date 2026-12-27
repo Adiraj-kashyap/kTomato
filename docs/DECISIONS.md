@@ -1,0 +1,21 @@
+# Decisions
+
+Append only. Format: what, why, what it costs.
+
+**D1. JavaScript, not TypeScript.** The author has to explain every line. JSON Schema on routes gives runtime validation, which types do not. Cost: fewer editor hints.
+
+**D2. Fastify with plain `pg`.** JSON Schema gives validation, fast serialising and OpenAPI from one source. SQL stays visible, because the locking is the point of the project. Cost: no query builder.
+
+**D3. SSE, not WebSocket.** Traffic goes one way, it reconnects by itself and it is plain HTTP. Cost: browsers cannot send an auth header, so `?token=` is accepted and redacted in logs.
+
+**D4. Payment accepts the order automatically.** The brief says "only accept the order after payment succeeds". That could mean payment triggers ACCEPTED, or that the restaurant accepts and is refused before payment. Doing the first, and letting the restaurant's ACCEPTED be a harmless repeat, satisfies both. The restaurant can still cancel. `AUTO_ACCEPT_ON_PAYMENT=false` switches it off.
+
+**D5. An open offer reserves capacity.** A rider with capacity 2 never sees a third offer, so accept cannot fail for lack of room. Cost: an ignored offer blocks one slot for 30 s.
+
+**D6. Test-hook riders are preferred for test-hook orders of the same batch.** Riders from an earlier test may still count as online for 60 s nearby. Without this, a new test's order could be offered to a rider nobody controls and wait 30 s. Real orders have no batch and use pure distance. Riders outside the batch remain eligible.
+
+**D7. A second accept of the same offer returns 409, not 200.** A race test counts successes, and exactly one is unambiguous. The body names the order, so a client that lost the first response can recover.
+
+**D8. A silent rider who already holds an order keeps it.** Going offline stops new offers only. Taking an order away because of a tunnel would do more harm. Ops sees it as RIDER_SILENT.
+
+**D9. Rate limits are per user, never per IP.** All judge traffic comes from one address.

@@ -1,0 +1,49 @@
+{
+  "modules": {
+    "M00": {
+      "status": "done",
+      "started": "27 Dec, 15:14",
+      "note": "Works: git init, npm ci, hooksPath, docs/evidence + scripts/compare.js (3 tests pass), CLAUDE.md step 6 updated. Nothing committed. Left, needs user: create .env (auto mode denied writing it), start Docker Desktop, git remote add origin. Supabase and Render Key Value strings are needed by M01. Next step: docker compose up -d, node kit/doctor.mjs, fill docs/logs/M00.md and docs/learn/M00.md, node kit/kit.mjs done, commit, push.",
+      "finished": "27 Dec, 15:34"
+    },
+    "M01": {
+      "status": "todo"
+    },
+    "M02": {
+      "status": "todo"
+    },
+    "M03": {
+      "status": "todo"
+    },
+    "M04": {
+      "status": "todo"
+    },
+    "M05": {
+      "status": "todo"
+    },
+    "M06": {
+      "status": "todo"
+    },
+    "M07": {
+      "status": "todo"
+    },
+    "M08": {
+      "status": "todo"
+    },
+    "M09": {
+      "status": "todo"
+    },
+    "M10": {
+      "status": "todo"
+    },
+    "M11": {
+      "status": "todo"
+    },
+    "M12": {
+      "status": "todo"
+    },
+    "M13": {
+      "status": "todo"
+    }
+  }
+}

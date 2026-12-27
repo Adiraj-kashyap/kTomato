@@ -1,0 +1,20 @@
+# Status
+
+Written by `node kit/kit.mjs`. Do not edit by hand.
+
+| Module | What | Points | State | Cut-off (IST) | Finished | Last note |
+|---|---|---|---|---|---|---|
+| M00 | Setup: accounts, repo, local services | 0 (blocks everything) | done | 15:15 | 27 Dec, 15:34 | Works: git init, npm ci, hooksPath, docs/evidence + scripts/compare.js (3 tests pass), CLAUDE.md step 6 updated. Nothing |
+| M01 | Foundation and first live deploy | part of Engineering 10 | todo | 15:50 |  |  |
+| M02 | Auth, roles, eval actors | API design and auth 10 | todo | 16:20 |  |  |
+| M03 | Orders, state machine, idempotency | State machine 15 | todo | 17:00 |  |  |
+| M04 | Payment webhook | Payment webhook 10 | todo | 17:25 |  |  |
+| M05 | Rider locations | Location store 10 | todo | 17:50 |  |  |
+| M06 | Dispatch worker and offers | Dispatch 20 | todo | 18:50 |  |  |
+| M07 | Live tracking and ETA | Realtime and ETA 15 | todo | 19:30 |  |  |
+| M08 | Load proof: races, simulator, live run | protects Dispatch 20, adds G1 and G2 | todo | 20:15 |  |  |
+| M09 | AI support and delay reasons | AI support 10 | todo | 20:50 |  |  |
+| M10 | Bonus: rate limit, batching, surge | Bonus up to 30 | todo | 21:30 |  |  |
+| M11 | 3D dispatch board | 0 on the checklist, helps the demo | todo | 22:15 |  |  |
+| M12 | Docs, audit, release | Engineering 10 | todo | 23:00 |  |  |
+| M13 | Walkthrough practice | the AI interview | todo | 23:30 |  |  |

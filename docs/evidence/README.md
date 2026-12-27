@@ -1,0 +1,60 @@
+# Evidence
+
+Why each piece of tech is here, what it replaced, and the measured numbers. DECISIONS.md holds the short reason. This folder holds the proof.
+
+## Layout
+
+```
+docs/evidence/
+  README.md         this file: rules, experiments, change history
+  RESULTS.md        latest numbers, written by `node scripts/compare.js`
+  E01-name/
+    README.md       question, options, why we chose, what would change our mind
+    bench.js        runs every option on the same data
+    runs.jsonl      every run ever made, one line each, never edited
+```
+
+## Rules
+
+- Numbers come only from a run. Not measured means "not measured yet", never an estimate.
+- Every option does the same work on the same data, in the same place.
+- "Faster" needs the lowest p95 in every round. If the rounds disagree, write "no clear winner".
+- If the option in use loses, say so. Either switch, or write why it stays (safety, simplicity, cost).
+- Benches use their own table and key names and clean up. They never run against the live database.
+- Numbers from a laptop compare options. They do not predict the live server. M08 measures that.
+
+## Bench template
+
+```js
+import { compare, report } from '../../../scripts/compare.js';
+const run = await compare({
+  dir: import.meta.dirname, where: 'laptop, Docker', inUse: 'redis',
+  variants: { redis: async (i) => {}, postgres: async (i) => {} },
+});
+console.log(run.ms, 'winner:', run.winner ?? 'none');
+report();
+```
+
+Run: `node --env-file=.env docs/evidence/E01-name/bench.js`
+
+## Experiments
+
+Each is done in its module, after the feature works. At most 20 minutes each. Skip it when behind schedule and leave the status as it is.
+
+| Id | Module | In use | Compared with | Status |
+|---|---|---|---|---|
+| E01-location-write | M05 | Redis pipeline | Postgres upsert | not measured yet |
+| E02-redis-pipeline | M05 | one pipeline | one await per command | not measured yet |
+| E03-nearest-rider | M05 | Redis GEOSEARCH | distance formula in Postgres | not measured yet |
+| E04-live-updates | M07 | SSE | polling every 2 s: delay and requests per order | not measured yet |
+| E05-token-cache | M08 | verify every time | cached verified tokens | not measured yet |
+
+Choices made for correctness, such as row locks and the unique offer index, are proven by tests that try to break them, not by speed.
+
+## Change history
+
+One row when a feature or a tech choice is added, replaced or switched off. Newest last. Git has the code, this has the reason.
+
+| Date | Module | Now in use | Replaced | Why, with the number if measured |
+|---|---|---|---|---|
+| 27 Dec 2026 | M00 | Evidence folder and `scripts/compare.js` | reasons without numbers | Choices can be checked, not only claimed |

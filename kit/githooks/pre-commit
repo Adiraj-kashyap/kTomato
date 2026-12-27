@@ -1,0 +1,2 @@
+#!/bin/sh
+exec node kit/hooks/pre-commit.mjs
