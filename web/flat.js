@@ -16,6 +16,7 @@ function marker(shape, cls, person, name) {
   return group;
 }
 
+// Returns a function that draws the board again.
 export function mount(el) {
   const half = SIZE / 2, { buildings, river } = makeCity();
   const root = svg('svg', { class: 'flat', viewBox: `${-half} ${-half} ${SIZE} ${SIZE}`, role: 'img', 'aria-label': 'Flat map of kitchens and riders. The ticket and rider lists hold the same facts.' });
@@ -47,5 +48,5 @@ export function mount(el) {
     );
   };
   draw();
-  setInterval(draw, 500);
+  return draw;
 }

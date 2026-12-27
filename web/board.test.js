@@ -1,7 +1,7 @@
 // Run with: node --test web/board.test.js
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { riderState, threads, ticketLine } from './board.js';
+import { riderState, rushOver, threads, ticketLine } from './board.js';
 import { CENTRE, SIZE, makeCity, toMap } from './city.js';
 
 const now = Date.parse('2026-12-27T10:00:00Z');
@@ -58,4 +58,11 @@ test('a seed always gives the same city, on the card and out of the river', () =
 test('one kilometre north is 50 units up the map', () => {
   const { x, z } = toMap({ lat: CENTRE.lat + 1000 / 111_320, lng: CENTRE.lng });
   assert.ok(Math.abs(x) < 1e-6 && Math.abs(z + 50) < 1e-6);
+});
+
+test('a rush ends after 5 minutes, or 30 s after the tab is hidden', () => {
+  assert.equal(rushOver({ startedAt: now, hiddenAt: 0 }, now + 299_000), false);
+  assert.equal(rushOver({ startedAt: now, hiddenAt: 0 }, now + 301_000), true);
+  assert.equal(rushOver({ startedAt: now, hiddenAt: now + 10_000 }, now + 39_000), false);
+  assert.equal(rushOver({ startedAt: now, hiddenAt: now + 10_000 }, now + 41_000), true);
 });

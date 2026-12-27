@@ -69,7 +69,7 @@ function glide(pins, now) {
   for (const rider of onMap(board.riders)) {
     const to = toMap(rider);
     let pin = pins.get(rider.id);
-    if (!pin) pins.set(rider.id, pin = { from: to, to, x: to.x, z: to.z, start: now, span: 5000 });
+    if (!pin) pins.set(rider.id, pin = { from: to, to, x: to.x, z: to.z, start: now, span: 1 });
     if (to.x !== pin.to.x || to.z !== pin.to.z) {
       Object.assign(pin, { from: { x: pin.x, z: pin.z }, to, span: Math.min(6000, Math.max(300, now - pin.start)), start: now });
     }
@@ -163,11 +163,12 @@ function labeller(el, camera) {
   };
 }
 
-function orbit(camera, canvas) {
+function orbit(camera, canvas, wake) {
   const controls = new OrbitControls(camera, canvas);
   Object.assign(controls, { enablePan: false, minDistance: 90, maxDistance: 330, minPolarAngle: 0.3, maxPolarAngle: 1.15 });
   controls.target.set(0, 0, 6); // the near edge looks bigger, so centre a little in front
   controls.update();
+  controls.addEventListener('change', wake);
   canvas.style.touchAction = 'pan-y'; // a vertical swipe still scrolls the page on a phone
   canvas.tabIndex = 0;
   canvas.setAttribute('role', 'img');
@@ -184,7 +185,7 @@ function orbit(camera, canvas) {
   });
 }
 
-function fit(el, renderer, camera) {
+function fit(el, renderer, camera, wake) {
   const resize = () => {
     const { clientWidth: width, clientHeight: height } = el;
     if (!width || !height) return;
@@ -193,11 +194,13 @@ function fit(el, renderer, camera) {
     // Keep the whole city in view on a narrow screen by widening the vertical angle.
     camera.fov = Math.min(60, 26 * Math.max(1, 1.25 / camera.aspect));
     camera.updateProjectionMatrix();
+    wake();
   };
   new ResizeObserver(resize).observe(el);
   resize();
 }
 
+// Returns a function that draws the board again. Between calls the scene draws only while something moves.
 export function mount(el) {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true }); // throws without WebGL
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
@@ -214,20 +217,23 @@ export function mount(el) {
   threadMesh.setColorAt(0, COLOURS.job);
   scene.add(new HemisphereLight('#ffffff', '#9fb0a8', 1.9), sun,
     new Group().add(...ground(city.river), ...buildings(city.buildings)), pinMesh, postMesh, threadMesh);
-  orbit(camera, renderer.domElement);
-  fit(el, renderer, camera);
 
   const pins = new Map(), strung = new Map(), label = labeller(el, camera);
-  let last = performance.now();
-  // The browser pauses this loop while the tab is hidden.
-  renderer.setAnimationLoop(now => {
+  let last = 0, frame = 0;
+  const wake = () => { frame ||= requestAnimationFrame(draw); };
+  function draw(now) {
+    frame = 0;
     const wall = Date.now(), live = threads(board, wall);
     glide(pins, now);
     drawRiders(pinMesh, pins, wall);
     drawPosts(postMesh, live);
-    drawThreads(threadMesh, strung, live, pins, now - last);
+    drawThreads(threadMesh, strung, live, pins, Math.min(50, now - last)); // after a rest the gap is long, and a thread must still reach
     last = now;
     renderer.render(scene, camera);
     label(pins, el.clientWidth, el.clientHeight);
-  });
+    if ([...pins.values()].some(pin => pin.moving) || [...strung.values()].some(t => t.reach < 1)) wake();
+  }
+  orbit(camera, renderer.domElement, wake);
+  fit(el, renderer, camera, wake);
+  return wake;
 }

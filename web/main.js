@@ -1,5 +1,5 @@
 import { createActors, health } from './api.js';
-import { board, clear, riderState, ticketLine } from './board.js';
+import { board, clear, riderState, rushOver, ticketLine } from './board.js';
 
 const $ = id => document.getElementById(id);
 const CAST = { riders: 12, restaurants: 4, customers: 8 };
@@ -9,6 +9,8 @@ const RIDER_WORDS = { idle: 'Idle', offered: 'Has an offer', job: 'On a job' };
 // checking, down, ready, starting or running
 let phase = 'checking';
 let rush = null;
+let startedAt = 0, hiddenAt = 0;
+let drawMap = () => {};
 
 function show(next, message) {
   phase = next;
@@ -90,6 +92,7 @@ export function render() {
   $('tickets-empty').textContent = phase === 'running'
     ? 'The kitchens are open. The first ticket prints when a customer orders.'
     : 'No orders yet. Start a dinner rush and tickets print here.';
+  drawMap();
 }
 
 async function check() {
@@ -111,6 +114,7 @@ async function start() {
     const { CENTRE } = await import('./city.js');
     const actors = await createActors({ ...CAST, near: CENTRE, rider_capacity: 2 }, rush.signal);
     clear();
+    startedAt = Date.now();
     for (const [id, rider] of numbered(actors.riders).reverse()) board.riders.set(id, rider);
     for (const [id, kitchen] of numbered(actors.restaurants)) board.kitchens.set(id, kitchen);
     show('running', `${board.riders.size} riders are on shift. Silence one to stop its pings.`);
@@ -122,21 +126,21 @@ async function start() {
   }
 }
 
-function stop() {
+function stop(why = 'The rush has stopped.') {
   rush.abort();
   clear();
-  show('ready', 'The rush has stopped. Start another when you like.');
+  show('ready', `${why} Start another when you like.`);
 }
 
-$('rush').addEventListener('click', () => ({ down: check, ready: start, running: stop })[phase]?.());
+$('rush').addEventListener('click', () => ({ down: check, ready: start, running: () => stop() })[phase]?.());
 
 async function loadMap() {
   try {
-    (await import('./scene.js')).mount($('map'));
+    drawMap = (await import('./scene.js')).mount($('map'));
   } catch {
     $('map').replaceChildren();
     try {
-      (await import('./flat.js')).mount($('map'));
+      drawMap = (await import('./flat.js')).mount($('map'));
     } catch {
       $('map-message').textContent = 'The map did not load. Tickets still work. Reload the page to try again.';
       return;
@@ -147,6 +151,13 @@ async function loadMap() {
 }
 
 check();
-setInterval(render, 1000); // countdowns
+setInterval(() => {
+  if (phase === 'running' && rushOver({ startedAt, hiddenAt }, Date.now())) stop('The rush ended by itself to spare the free server.');
+  if (!document.hidden) render(); // countdowns
+}, 1000);
+document.addEventListener('visibilitychange', () => {
+  hiddenAt = document.hidden ? Date.now() : 0;
+  if (!document.hidden) render();
+});
 // Two frames: the first paint is on screen before Three.js is fetched.
 requestAnimationFrame(() => requestAnimationFrame(loadMap));
