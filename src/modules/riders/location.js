@@ -3,7 +3,6 @@ import { keys, run } from '../../redis.js';
 const MAX_GEO_LAT = 85.05112878; // Redis refuses positions closer to the poles
 const POSITION_TTL_S = 3600;
 const OFFLINE_MS = 60_000;
-const FORGET_MS = 600_000;
 
 const clampLat = (lat) => Math.max(-MAX_GEO_LAT, Math.min(MAX_GEO_LAT, lat));
 
@@ -81,10 +80,12 @@ export async function positionsOf(redis, ids, now = Date.now()) {
 
 export const isOnline = async (redis, id, now = Date.now()) => online(await redis.zscore(keys.seen, id), now);
 
-// Housekeeping only: queries already ignore silent riders. The weights keep each position as it is
+export const countOnline = (redis, now = Date.now()) => redis.zcount(keys.seen, now - OFFLINE_MS, '+inf');
+
+// Queries already ignore silent riders, but each one they must skip makes every search slower. The weights keep each position as it is
 // and drop riders missing from the seen set. MULTI, so a ping in between is not lost.
 export async function forgetSilent(redis, now = Date.now()) {
   await run(redis.multi()
-    .zremrangebyscore(keys.seen, '-inf', `(${now - FORGET_MS}`)
+    .zremrangebyscore(keys.seen, '-inf', `(${now - OFFLINE_MS}`)
     .zinterstore(keys.geo, 2, keys.geo, keys.seen, 'WEIGHTS', 1, 0));
 }

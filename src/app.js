@@ -5,6 +5,7 @@ import { AppError, badRequest, notFound } from './lib/errors.js';
 import { useJwt } from './modules/auth/guards.js';
 import { authRoutes } from './modules/auth/routes.js';
 import { evalRoutes } from './modules/eval/routes.js';
+import { opsRoutes } from './modules/ops/routes.js';
 import { orderRoutes } from './modules/orders/routes.js';
 import { paymentRoutes } from './modules/payments/routes.js';
 import { locationRoutes } from './modules/riders/locationRoutes.js';
@@ -96,5 +97,6 @@ export async function buildApp(deps) {
   riderRoutes(app, deps);
   locationRoutes(app, deps);
   trackingRoutes(app, deps);
+  opsRoutes(app, deps);
   return app;
 }

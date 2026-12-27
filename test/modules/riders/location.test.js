@@ -118,13 +118,13 @@ test('a ping returns the orders the rider carries, and the position expires', as
   await redis.del(keys.riderOrders(id));
 });
 
-test('the cleaner forgets riders silent for 10 minutes and keeps the others in place', async (t) => {
+test('the cleaner forgets riders silent for a minute and keeps the others in place', async (t) => {
   const redis = open(t);
   const [gone, kept] = [randomUUID(), randomUUID()];
-  await recordLocation(redis, [{ id: gone, ...place() }], T0 - 601 * SECOND);
-  await recordLocation(redis, [{ id: kept, ...place() }], T0 - 599 * SECOND);
+  await recordLocation(redis, [{ id: gone, ...place() }], T0 - 61 * SECOND);
+  await recordLocation(redis, [{ id: kept, ...place() }], T0 - 59 * SECOND);
   const before = await redis.geopos(keys.geo, kept);
   await forgetSilent(redis, T0);
-  assert.deepEqual(await redis.zmscore(keys.seen, gone, kept), [null, String(T0 - 599 * SECOND)]);
+  assert.deepEqual(await redis.zmscore(keys.seen, gone, kept), [null, String(T0 - 59 * SECOND)]);
   assert.deepEqual(await redis.geopos(keys.geo, gone, kept), [null, ...before]);
 });

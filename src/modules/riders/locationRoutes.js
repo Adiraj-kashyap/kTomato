@@ -4,7 +4,7 @@ import { wakeWaiting } from '../dispatch/service.js';
 import { publishLocation } from '../tracking/publisher.js';
 import { forgetSilent, recordLocation } from './location.js';
 
-const CLEAN_EVERY_MS = 60_000;
+const CLEAN_EVERY_MS = 15_000;
 const MAX_CAPACITY = 10; // riders.capacity allows no more
 
 const schema = {

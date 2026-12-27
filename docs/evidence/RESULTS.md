@@ -13,3 +13,5 @@ Written by `node scripts/compare.js`. Do not edit. Latest run of each experiment
 | [E03-nearest-rider](E03-nearest-rider/README.md) | postgres | 1.641 | 2.414 |  | laptop, Docker | 094f685+uncommitted | 2026-12-27 |
 | [E04-live-updates](E04-live-updates/README.md) | sse | 15.342 | 17.587 | in use, faster | laptop, Docker | c92c381+uncommitted | 2026-12-27 |
 | [E04-live-updates](E04-live-updates/README.md) | polling_2s | 827.468 | 1930.325 |  | laptop, Docker | c92c381+uncommitted | 2026-12-27 |
+| [E05-token-cache](E05-token-cache/README.md) | verify_every_time | 1.034 | 2.068 | in use | laptop, 100 checks per call | 5b05af0+uncommitted | 2026-12-27 |
+| [E05-token-cache](E05-token-cache/README.md) | cached | 0.013 | 0.022 | faster | laptop, 100 checks per call | 5b05af0+uncommitted | 2026-12-27 |

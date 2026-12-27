@@ -15,6 +15,7 @@ async function world(t, counts = {}) {
   const { restaurants: [restaurant], customers: [customer, stranger], riders: [rider] } = actors;
   // Rows left behind would be found by later sweeps.
   beforeClose(() => db.query('DELETE FROM orders WHERE restaurant_id = $1', [restaurant.id]));
+  beforeClose(() => db.query('UPDATE riders SET load = 0 WHERE id = $1', [rider.id])); // the deleted offers held slots
   const send = (method, url, token, payload, headers) => app.inject({ method, url, payload, headers: { ...(token && bearer(token)), ...headers } });
   const create = (body = {}, key = randomUUID(), who = customer) =>
     send('POST', '/api/orders', who.token, { restaurant_id: restaurant.id, items, drop, ...body }, { 'idempotency-key': key });

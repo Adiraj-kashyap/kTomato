@@ -26,8 +26,8 @@ export function createDispatchQueue({ commands }) {
   };
   return {
     // Two jobs with the same order and tag at the same time become one.
-    dispatch: (orderIds, { tag = 0, attempt = 0, delay = 0 } = {}) => add(orderIds.map((orderId) => ({
-      name: 'dispatch', data: { orderId, attempt }, opts: { jobId: `dispatch-${orderId}-${tag}`, delay },
+    dispatch: (orderIds, { tag = 0, attempt = 0, delay = 0, priority } = {}) => add(orderIds.map((orderId) => ({
+      name: 'dispatch', data: { orderId, attempt }, opts: { jobId: `dispatch-${orderId}-${tag}`, delay, priority },
     }))),
     expireLater: ({ id, order_id }, ttlSeconds) => add([{
       name: 'expire', data: { orderId: order_id, offerId: id }, opts: { jobId: `expire-${id}`, delay: ttlSeconds * 1000 + EXPIRY_MARGIN_MS },
@@ -35,6 +35,7 @@ export function createDispatchQueue({ commands }) {
     expireNow: (offers) => add(offers.map(({ id, order_id }) => ({
       name: 'expire', data: { orderId: order_id, offerId: id }, opts: { jobId: `expire-${id}-now` },
     }))),
+    counts: () => withTimeout(queue.getJobCounts('waiting', 'prioritized', 'active', 'delayed')),
     close: () => queue.close(),
   };
 }

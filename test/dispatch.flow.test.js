@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { rank } from '../src/modules/dispatch/scoring.js';
 import { dispatchOrder, LAST_ATTEMPT } from '../src/modules/dispatch/service.js';
 import { sweep } from '../src/modules/dispatch/sweeper.js';
+import { startWorker } from '../src/modules/dispatch/worker.js';
 import { keys } from '../src/redis.js';
 import { ownStores, refused, sleep, until, worldOn } from './dispatchWorld.js';
 import { bearer, createActors, testApp } from './helpers.js';
@@ -157,4 +158,21 @@ test('Redis down after the commit: the order is READY, and the request answers',
   await db.query("UPDATE orders SET status = 'ACCEPTED' WHERE id = $1", [id]);
   const res = await app.inject({ method: 'POST', url: `/api/orders/${id}/status`, payload: { status: 'READY' }, headers: bearer(w.restaurant.token) });
   assert.deepEqual([res.statusCode, res.json().status], [200, 'READY']);
+});
+
+test('a new order overtakes the orders the sweeper repeats', async (t) => {
+  const w = await world(t);
+  for (let i = 0; i < 30; i++) await w.ready(50); // out of reach for every rider
+  await sweep(w.deps);
+  const fresh = await w.ready();
+  await w.queue.dispatch([fresh]);
+  const started = [];
+  const worker = startWorker(w.deps);
+  worker.on('active', (job) => started.push(job.data.orderId));
+  try {
+    await until(() => started.length === 31, 'all jobs');
+  } finally {
+    await worker.close();
+  }
+  assert.equal(started[0], fresh);
 });
