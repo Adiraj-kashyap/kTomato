@@ -6,7 +6,7 @@ Written by `node kit/kit.mjs`. Do not edit by hand.
 |---|---|---|---|---|---|---|
 | M00 | Setup: accounts, repo, local services | 0 (blocks everything) | done | 15:15 | 27 Dec, 15:34 | Works: git init, npm ci, hooksPath, docs/evidence + scripts/compare.js (3 tests pass), CLAUDE.md step 6 updated. Nothing |
 | M01 | Foundation and first live deploy | part of Engineering 10 | done | 15:50 | 27 Dec, 16:16 | Code, tests, log and learn notes finished and pushed. Tests and local contract check pass. Left, needs user: Render web  |
-| M02 | Auth, roles, eval actors | API design and auth 10 | todo | 16:20 |  |  |
+| M02 | Auth, roles, eval actors | API design and auth 10 | done | 16:20 | 27 Dec, 16:24 |  |
 | M03 | Orders, state machine, idempotency | State machine 15 | todo | 17:00 |  |  |
 | M04 | Payment webhook | Payment webhook 10 | todo | 17:25 |  |  |
 | M05 | Rider locations | Location store 10 | todo | 17:50 |  |  |

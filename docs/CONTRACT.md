@@ -16,7 +16,7 @@ JSON everywhere. Auth: `Authorization: Bearer <JWT>`. Token payload: `{ sub, rol
 | 401 | no token, bad token, bad login, bad or stale webhook signature | UNAUTHENTICATED, BAD_CREDENTIALS, BAD_SIGNATURE, STALE_SIGNATURE |
 | 403 | wrong role, or someone else's resource | FORBIDDEN |
 | 404 | does not exist | NOT_FOUND, ORDER_NOT_FOUND, OFFER_NOT_FOUND, RESTAURANT_NOT_FOUND |
-| 409 | the state does not allow it | ILLEGAL_TRANSITION, PAYMENT_REQUIRED, NO_RIDER, OFFER_EXPIRED, OFFER_NOT_OPEN, IDEMPOTENCY_KEY_REUSED |
+| 409 | the state does not allow it | ILLEGAL_TRANSITION, PAYMENT_REQUIRED, NO_RIDER, OFFER_EXPIRED, OFFER_NOT_OPEN, IDEMPOTENCY_KEY_REUSED, EMAIL_TAKEN |
 | 422 | valid shape, wrong meaning | AMOUNT_MISMATCH |
 | 429 | rate limited, with `Retry-After` | RATE_LIMITED |
 | 500 | our bug. Generic message, details only in logs | INTERNAL |

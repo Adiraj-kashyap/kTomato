@@ -34,3 +34,11 @@ export async function testApp(t, overrides) {
   await migrate(parts.db);
   return parts;
 }
+
+export async function createActors(app, body = {}) {
+  const res = await app.inject({ method: 'POST', url: '/api/eval/actors', payload: { near: { lat: 12.97, lng: 80.22 }, ...body } });
+  if (res.statusCode !== 200) throw new Error(res.body);
+  return res.json();
+}
+
+export const bearer = (token) => ({ authorization: `Bearer ${token}` });
