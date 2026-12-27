@@ -46,7 +46,7 @@ Each is done in its module, after the feature works. At most 20 minutes each. Sk
 | E01-location-write | M05 | Redis script | Postgres upsert | measured: Redis faster, p95 1.216 against 4.431 ms |
 | E02-redis-pipeline | M05 | one script, one trip | read then pipeline, one await per command | measured: script faster, p95 1.081 against 1.928 and 4.77 ms |
 | E03-nearest-rider | M05 | Redis GEOSEARCH | distance formula in Postgres | measured: Redis faster, p95 1.549 against 2.414 ms |
-| E04-live-updates | M07 | SSE | polling every 2 s: delay and requests per order | not measured yet |
+| E04-live-updates | M07 | SSE | polling every 2 s: delay and requests per order | measured: SSE faster, p95 17.587 against 1930.325 ms |
 | E05-token-cache | M08 | verify every time | cached verified tokens | not measured yet |
 
 Choices made for correctness, such as row locks and the unique offer index, are proven by tests that try to break them, not by speed.
@@ -66,3 +66,4 @@ One row when a feature or a tech choice is added, replaced or switched off. Newe
 | 27 Dec 2026 | M05 | Rider positions in Redis, written by one script | a plain pipeline without speed | Faster than Postgres here (E01) and than two trips (E02). The nearest query has no clear winner (E03). It stays in Redis because the writes are there |
 | 27 Dec 2026 | M06 | BullMQ queue, worker and sweeper. Row locks and a load counter in Postgres decide | nothing | Correctness. Tests with 20 equal jobs at once, 50 orders for 10 places, and 100 rounds each of accept against expire and cancel. Speed not compared |
 | 27 Dec 2026 | M06 | `findNear` as one script that filters inside Redis | GEOSEARCH, then ZMSCORE from Node | 20 searches at once among 20,000 riders: all failed after 2 s before, all done in 0.5 s now. E03 p95 2.494 to 1.549 ms |
+| 27 Dec 2026 | M07 | SSE stream, fed by Redis pub/sub over one connection per process | nothing | E04: an update arrives in 17.587 ms p95, with polling every 2 s in 1930.325 ms |

@@ -60,7 +60,7 @@ export async function findOffer(client, id) {
   return offer;
 }
 
-// Transaction B. False: the offer or the order was no longer open, and nothing changed.
+// Transaction B. Returns the assigned order. Nothing: the offer or the order was no longer open, and nothing changed.
 export const acceptOffer = (db, { id, order_id, rider_id }) => db.tx(async (client) => {
   await lockOrder(client, order_id);
   // One statement, so an order that is not free leaves the offer alone too.
@@ -71,9 +71,9 @@ export const acceptOffer = (db, { id, order_id, rider_id }) => db.tx(async (clie
         AND EXISTS (SELECT 1 FROM orders WHERE id = $2 AND status = 'READY' AND rider_id IS NULL)
       RETURNING order_id
     )
-    UPDATE orders SET rider_id = $3, assigned_at = clock_timestamp() FROM accepted WHERE orders.id = accepted.order_id RETURNING orders.id`, [id, order_id, rider_id]);
+    UPDATE orders SET rider_id = $3, assigned_at = clock_timestamp() FROM accepted WHERE orders.id = accepted.order_id RETURNING orders.*`, [id, order_id, rider_id]);
   if (assigned) await addEvent(client, order_id, 'ASSIGNED', rider_id);
-  return Boolean(assigned);
+  return assigned;
 });
 
 const CLOSINGS = Object.freeze({

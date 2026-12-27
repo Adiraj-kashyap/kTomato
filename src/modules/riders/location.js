@@ -1,4 +1,4 @@
-import { keys } from '../../redis.js';
+import { keys, run } from '../../redis.js';
 
 const MAX_GEO_LAT = 85.05112878; // Redis refuses positions closer to the poles
 const POSITION_TTL_S = 3600;
@@ -47,11 +47,8 @@ export async function recordLocation(redis, riders, now = Date.now()) {
     pipeline.eval(PING, 4, keys.geo, keys.seen, keys.riderLocation(id), keys.riderOrders(id),
       id, lat, lng, clampLat(lat), now, clientTs, POSITION_TTL_S, OFFLINE_MS);
   }
-  // exec() resolves even when a command in it failed.
-  const replies = await pipeline.exec();
-  const failed = replies.find(([err]) => err);
-  if (failed) throw failed[0];
-  return replies.map(([, reply]) => reply && { speedKmh: reply[0] === null ? null : Number(reply[0]), orders: reply[1], cameOnline: reply[2] === 1 });
+  const replies = await run(pipeline);
+  return replies.map((reply) => reply && { speedKmh: reply[0] === null ? null : Number(reply[0]), orders: reply[1], cameOnline: reply[2] === 1 });
 }
 
 const online = (seen, now) => seen !== null && now - Number(seen) <= OFFLINE_MS;
@@ -73,10 +70,13 @@ export async function findNear(redis, { lat, lng }, radiusKm, limit, now = Date.
   return near.map(([id, km]) => ({ id, distanceM: Math.round(km * 1000) }));
 }
 
-// Null when the rider has not been heard from for an hour.
-export async function positionOf(redis, id) {
-  const [lat, lng] = await redis.hmget(keys.riderLocation(id), 'lat', 'lng');
-  return lat === null ? null : { lat: Number(lat), lng: Number(lng) };
+// One result per id. Null when the rider has not been heard from for an hour.
+export async function positionsOf(redis, ids, now = Date.now()) {
+  const pipeline = redis.pipeline();
+  for (const id of ids) pipeline.hmget(keys.riderLocation(id), 'lat', 'lng', 'ts', 'speed');
+  return (await run(pipeline)).map(([lat, lng, ts, speed]) => lat === null ? null : {
+    lat: Number(lat), lng: Number(lng), speedKmh: speed === null ? null : Number(speed), seenAt: Number(ts), online: online(ts, now),
+  });
 }
 
 export const isOnline = async (redis, id, now = Date.now()) => online(await redis.zscore(keys.seen, id), now);
@@ -84,10 +84,7 @@ export const isOnline = async (redis, id, now = Date.now()) => online(await redi
 // Housekeeping only: queries already ignore silent riders. The weights keep each position as it is
 // and drop riders missing from the seen set. MULTI, so a ping in between is not lost.
 export async function forgetSilent(redis, now = Date.now()) {
-  const replies = await redis.multi()
+  await run(redis.multi()
     .zremrangebyscore(keys.seen, '-inf', `(${now - FORGET_MS}`)
-    .zinterstore(keys.geo, 2, keys.geo, keys.seen, 'WEIGHTS', 1, 0)
-    .exec();
-  const failed = replies.find(([err]) => err);
-  if (failed) throw failed[0];
+    .zinterstore(keys.geo, 2, keys.geo, keys.seen, 'WEIGHTS', 1, 0));
 }

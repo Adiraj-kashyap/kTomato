@@ -1,7 +1,8 @@
 import { afterCommit } from '../../lib/afterCommit.js';
 import { conflict, forbidden, notFound } from '../../lib/errors.js';
 import { keys } from '../../redis.js';
-import { findNear, positionOf } from '../riders/location.js';
+import { findNear, positionsOf } from '../riders/location.js';
+import { publishOrder } from '../tracking/publisher.js';
 import { acceptOffer, closeOffer, findOffer, findWaiting, offerOrder, waitingNear } from './repo.js';
 
 // The wide ring is asked only when the near one has nobody free. The limits are high, because full riders are dropped later, in SQL.
@@ -40,7 +41,7 @@ export const wakeWaiting = ({ db, queue }, point, slots) => afterCommit(async ()
   queue.dispatch(await waitingNear(db, point, WIDEST_KM, slots)));
 
 export const wakeNearRider = (deps, riderId, slots) => afterCommit(async () => {
-  const position = await positionOf(deps.redis.commands, riderId);
+  const [position] = await positionsOf(deps.redis.commands, [riderId]);
   if (position) await wakeWaiting(deps, position, slots);
 });
 
@@ -69,10 +70,15 @@ async function refuse(db, id) {
   throw conflict('OFFER_NOT_OPEN', `This offer for order ${order_id} is ${status}`);
 }
 
-export async function accept({ db, redis }, riderId, offerId) {
+export async function accept(deps, riderId, offerId) {
+  const { db, redis } = deps;
   const offer = await ownOffer(db, riderId, offerId);
-  if (!await acceptOffer(db, offer)) await refuse(db, offerId);
-  await afterCommit(() => redis.commands.sadd(keys.riderOrders(riderId), offer.order_id));
+  const order = await acceptOffer(db, offer);
+  if (!order) return refuse(db, offerId);
+  await Promise.all([
+    afterCommit(() => redis.commands.sadd(keys.riderOrders(riderId), order.id)),
+    publishOrder(deps, order),
+  ]);
   return { offer_id: offer.id, order_id: offer.order_id, status: 'ACCEPTED' };
 }
 

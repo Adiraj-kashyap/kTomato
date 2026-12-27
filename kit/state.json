@@ -38,7 +38,10 @@
       "finished": "27 Dec, 17:04"
     },
     "M07": {
-      "status": "todo"
+      "status": "done",
+      "started": "27 Dec, 17:07",
+      "note": "Works: publisher, gateway, track route, live rider in order JSON, 21 mutations caught, learn note written. Left: run test/modules/tracking/track.test.js (new reconnect test not run yet), E04 README and numbers, log sections, evidence README rows, D13 in DECISIONS, gate, commit and push. Next step: read the E04 result in docs/evidence/E04-live-updates/runs.jsonl",
+      "finished": "27 Dec, 17:18"
     },
     "M08": {
       "status": "todo"

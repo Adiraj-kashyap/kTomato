@@ -11,3 +11,5 @@ Written by `node scripts/compare.js`. Do not edit. Latest run of each experiment
 | [E02-redis-pipeline](E02-redis-pipeline/README.md) | one_by_one_6_trips | 3.637 | 4.77 |  | laptop, Docker | f9a6dc6 | 2026-12-27 |
 | [E03-nearest-rider](E03-nearest-rider/README.md) | redis | 1.024 | 1.549 | in use, faster | laptop, Docker | 094f685+uncommitted | 2026-12-27 |
 | [E03-nearest-rider](E03-nearest-rider/README.md) | postgres | 1.641 | 2.414 |  | laptop, Docker | 094f685+uncommitted | 2026-12-27 |
+| [E04-live-updates](E04-live-updates/README.md) | sse | 15.342 | 17.587 | in use, faster | laptop, Docker | c92c381+uncommitted | 2026-12-27 |
+| [E04-live-updates](E04-live-updates/README.md) | polling_2s | 827.468 | 1930.325 |  | laptop, Docker | c92c381+uncommitted | 2026-12-27 |

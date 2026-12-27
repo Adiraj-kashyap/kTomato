@@ -9,6 +9,7 @@ import { orderRoutes } from './modules/orders/routes.js';
 import { paymentRoutes } from './modules/payments/routes.js';
 import { locationRoutes } from './modules/riders/locationRoutes.js';
 import { riderRoutes } from './modules/riders/routes.js';
+import { trackingRoutes } from './modules/tracking/routes.js';
 
 const QUIET = new Set(['/healthz', '/api/riders/:id/location']);
 const BAD_TEXT = new Set(['22021', '22P05', '22P02']); // Postgres cannot store U+0000, or half of a surrogate pair
@@ -94,5 +95,6 @@ export async function buildApp(deps) {
   paymentRoutes(app, deps);
   riderRoutes(app, deps);
   locationRoutes(app, deps);
+  trackingRoutes(app, deps);
   return app;
 }

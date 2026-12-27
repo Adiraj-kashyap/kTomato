@@ -57,6 +57,7 @@ web/                   M11 only
 | `riders:seen` | sorted set | rider id scored by last ping, in ms |
 | `rider:{id}:loc` | hash | lat, lng, ts, client_ts, speed. Expires after 1 hour |
 | `rider:{id}:orders` | set | order ids being carried, so a ping knows whom to notify |
+| `order:{id}:live` | hash | stage, and the parts of an assigned order that a ping needs. Expires after 1 hour, rebuilt from Postgres |
 | `ch:order:{id}` | channel | updates for one order |
 
 ## Dispatch, start to finish

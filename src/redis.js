@@ -5,8 +5,17 @@ export const keys = {
   seen: 'riders:seen',
   riderLocation: (id) => `rider:${id}:loc`,
   riderOrders: (id) => `rider:${id}:orders`,
+  orderLive: (id) => `order:${id}:live`,
   orderChannel: (id) => `ch:order:${id}`,
 };
+
+// exec() resolves even when a command in it failed.
+export async function run(pipeline) {
+  const replies = await pipeline.exec();
+  const failed = replies.find(([err]) => err);
+  if (failed) throw failed[0];
+  return replies.map(([, reply]) => reply);
+}
 
 // Three connections: a blocked queue call or a subscription must not hold up pings.
 export function createRedis({ redisUrl }) {

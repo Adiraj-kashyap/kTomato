@@ -2,6 +2,7 @@ import { badRequest, conflict, forbidden, notFound, unauthenticated } from '../.
 import { afterCommit } from '../../lib/afterCommit.js';
 import { keys } from '../../redis.js';
 import { wakeNearRider, wakeWaiting } from '../dispatch/service.js';
+import { publishOrder } from '../tracking/publisher.js';
 import { hashBody } from './body.js';
 import { check, isParty, ownerColumn } from './machine.js';
 import { priceItems } from './pricing.js';
@@ -16,8 +17,7 @@ const REFUSALS = {
   ILLEGAL_TRANSITION: (from, to) => conflict('ILLEGAL_TRANSITION', `${from} cannot go to ${to}`),
 };
 
-// Runs after commit, only for real changes. M07 publishes the change here.
-export async function onStatusChanged(deps, order) {
+async function followUp(deps, order) {
   const { status, rider_id } = order;
   if (status === 'READY') return deps.queue.dispatch([order.id]);
   if (status !== 'DELIVERED' && status !== 'CANCELLED') return;
@@ -26,6 +26,9 @@ export async function onStatusChanged(deps, order) {
   // A withdrawn offer freed a rider close to the restaurant. Before READY there was no offer.
   if (order.ready_at) await wakeWaiting(deps, { lat: order.pickup_lat, lng: order.pickup_lng }, 1);
 }
+
+// Runs after commit, only for real changes.
+export const onStatusChanged = (deps, order) => Promise.all([publishOrder(deps, order), followUp(deps, order)]);
 
 async function buildOrder(db, customerId, body) {
   const itemRefs = body.items.map((item) => item.menu_item_id?.toLowerCase() ?? item.name);

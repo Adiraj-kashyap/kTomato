@@ -25,3 +25,5 @@ Append only. Format: what, why, what it costs.
 **D11. Failed dispatch jobs are not kept.** BullMQ ignores a new job while one with the same id is stored. A kept failure would block that order's later jobs. Failures go to the log, and the sweeper tries again.
 
 **D12. Adding a job never fails a request.** The order is already committed, so the request waits at most 2 s for Redis and then answers. The sweeper finds the order in Postgres later.
+
+**D13. Every 15 s the stream compares itself with Postgres.** Pub/sub forgets a message that nobody received, for example while Redis restarts. Without the comparison, a customer could look at an old status until they reload. Cost: one query per process every 15 s, for all watched orders together.

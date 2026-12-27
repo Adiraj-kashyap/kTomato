@@ -11,7 +11,7 @@ Written by `node kit/kit.mjs`. Do not edit by hand.
 | M04 | Payment webhook | Payment webhook 10 | done | 17:25 | 27 Dec, 16:41 |  |
 | M05 | Rider locations | Location store 10 | done | 17:50 | 27 Dec, 16:44 |  |
 | M06 | Dispatch worker and offers | Dispatch 20 | done | 18:50 | 27 Dec, 17:04 |  |
-| M07 | Live tracking and ETA | Realtime and ETA 15 | todo | 19:30 |  |  |
+| M07 | Live tracking and ETA | Realtime and ETA 15 | done | 19:30 | 27 Dec, 17:18 | Works: publisher, gateway, track route, live rider in order JSON, 21 mutations caught, learn note written. Left: run tes |
 | M08 | Load proof: races, simulator, live run | protects Dispatch 20, adds G1 and G2 | todo | 20:15 |  |  |
 | M09 | AI support and delay reasons | AI support 10 | todo | 20:50 |  |  |
 | M10 | Bonus: rate limit, batching, surge | Bonus up to 30 | todo | 21:30 |  |  |

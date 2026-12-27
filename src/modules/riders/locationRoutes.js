@@ -1,6 +1,7 @@
 import { LAT, LNG, UUID } from '../../lib/schemas.js';
 import { authenticate, requireRole, requireSelf } from '../auth/guards.js';
 import { wakeWaiting } from '../dispatch/service.js';
+import { publishLocation } from '../tracking/publisher.js';
 import { forgetSilent, recordLocation } from './location.js';
 
 const CLEAN_EVERY_MS = 60_000;
@@ -30,6 +31,7 @@ export function locationRoutes(app, deps) {
     const { lat = req.body.latitude, lng = req.body.longitude, ts } = req.body;
     const id = req.params.id.toLowerCase(); // Postgres ignores the case of a UUID, Redis keys do not
     const [ping] = await recordLocation(redis.commands, [{ id, lat, lng, ts: typeof ts === 'number' ? ts : Date.parse(ts) }]);
+    if (ping) await publishLocation(deps, { id, lat, lng, speedKmh: ping.speedKmh }, ping.orders);
     if (ping?.cameOnline) await wakeWaiting(deps, { lat, lng }, MAX_CAPACITY);
     return { ok: true };
   });
