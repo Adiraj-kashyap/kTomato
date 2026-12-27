@@ -12,6 +12,8 @@ One main tab runs the modules in order with `kit.mjs`. Helper tabs build separat
 
 Never in a helper: M01, M02, M03 routes, M04 routes, M06, M07 streaming, M08 measurements, M10, M12, M13. They change shared files, need the live app, or need everything before them.
 
+Tabs that make the app cheap enough for the free plans are in [FREE.md](FREE.md). A prompt that names a `free-` tab follows that file.
+
 ## Rules for every helper tab
 
 These replace the "When the user says continue" steps in CLAUDE.md. The rest of CLAUDE.md still applies.

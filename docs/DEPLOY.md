@@ -20,7 +20,8 @@ Must run without you until 31 January 2027. That rules out several free offers.
 Limits, checked 27 December 2026:
 
 - Render free web services sleep after 15 minutes without traffic and take about a minute to wake. An uptime monitor prevents that. The free allowance is 750 hours a month and January has 744, so run **only one** free service in that workspace.
-- Free has 0.1 CPU. A bare server used about 0.09 under the judges' load, so there is no headroom. **Starter (about $7 a month, 0.5 CPU, no sleeping) is the safest money you can spend on this.** Decide in M08 from the measured result. Check the current price on render.com.
+- Free has 0.1 CPU. A bare server used about 0.09 under the judges' load, so there is no headroom. M08 measured 14.4% of a core in use. The author decided to stay on Free and make the app cheaper: see FREE.md and D16.
+- Free includes 5 GB of outgoing traffic a month. Without a card, Render suspends the free services when it is used up.
 - Render free Key Value: 25 MB, 50 connections, wiped on restart. Fine, because the sweeper rebuilds the queue and riders ping again within 5 s.
 - Supabase free pauses a project after a week with little database activity. The sweeper queries all day, which should count as activity. Supabase emails a warning first, so watch your inbox in January.
 

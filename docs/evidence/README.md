@@ -47,7 +47,7 @@ Each is done in its module, after the feature works. At most 20 minutes each. Sk
 | E02-redis-pipeline | M05 | one script, one trip | read then pipeline, one await per command | measured: script faster, p95 1.081 against 1.928 and 4.77 ms |
 | E03-nearest-rider | M05 | Redis GEOSEARCH | distance formula in Postgres | measured: Redis faster, p95 1.549 against 2.414 ms |
 | E04-live-updates | M07 | SSE | polling every 2 s: delay and requests per order | measured: SSE faster, p95 17.587 against 1930.325 ms |
-| E05-token-cache | M08 | verify every time | cached verified tokens | measured: cache faster, p95 0.022 against 2.068 ms per 100 checks. Not used, the gain is too small |
+| E05-token-cache | M08 | verify every time | cached verified tokens | measured: cache faster, p95 0.022 against 2.068 ms per 100 checks. In the server a check costs 0.14 ms of CPU, so it is tested again in FREE.md |
 
 Choices made for correctness, such as row locks and the unique offer index, are proven by tests that try to break them, not by speed.
 

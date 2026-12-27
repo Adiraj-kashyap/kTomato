@@ -20,7 +20,7 @@ If stuck on the same failure three times: load `systematic-debugging`. If still 
 
 ## Helper tabs
 
-If the user's prompt says this is a helper tab, follow `docs/PARALLEL.md` and not the steps above. In the main tab, before step 3, merge finished helper branches as described at the end of that file.
+If the user's prompt says this is a helper tab, follow `docs/PARALLEL.md` (or `docs/FREE.md` for a `free-` tab) and not the steps above. In the main tab, before step 3, merge finished helper branches as described at the end of that file.
 
 ## Rules that never bend
 
@@ -56,4 +56,5 @@ If the user's prompt says this is a helper tab, follow `docs/PARALLEL.md` and no
 | Choices already made | docs/DECISIONS.md |
 | Measured comparisons and change history | docs/evidence/README.md |
 | Work that can run in other tabs | docs/PARALLEL.md |
+| Free plan limits and the experiment tabs | docs/FREE.md |
 | Progress | docs/STATUS.md |

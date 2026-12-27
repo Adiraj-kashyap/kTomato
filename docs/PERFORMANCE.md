@@ -26,7 +26,7 @@ Measured inside the server (Fastify `reply.elapsedTime`), because distance to th
 ## If the live load test misses (M08), try in this order, measure after each
 
 1. Check that all three services are in the same region.
-2. Check CPU on the Render dashboard. A bare reference server used about 0.09 CPU under the judges' load, and the free plan gives 0.1. If it is pinned, move to Starter (0.5 CPU). No code change will beat that.
+2. Check CPU on the Render dashboard. A bare reference server used about 0.09 CPU under the judges' load, and the free plan gives 0.1. It was pinned on 27 December. We stay on Free (D16), so the CPU per request must fall. See FREE.md.
 3. Cache verified JWTs in a bounded Map until they expire. Offer polling is the most frequent call.
 4. Skip the offers query when a Redis flag says the rider has none. The flag is set after an offer commits. If Redis has no answer, ask Postgres.
 5. Lower the log level.

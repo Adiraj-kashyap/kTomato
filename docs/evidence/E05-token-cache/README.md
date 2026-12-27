@@ -13,8 +13,10 @@
 
 The cache had the lowest p95 in all 5 rounds.
 
-**Why we still verify every time:** the cache wins, but one check costs about 0.01 ms. The judges' load is about 120 requests a second, so a cache would save about 1 ms of work per second. That does not pay for a second place that decides who is logged in.
+**Correction, same day:** this test runs the check in a tight loop, which makes it look about ten times cheaper than it is. In a real server at the judges' rate, a token check adds 0.14 ms of CPU per request (0.626 against 0.488 ms, see FREE.md). At 130 requests a second that is 18 ms of the 100 ms per second that Render Free allows.
 
-**What would change our mind:** thousands of requests a second per process, or a signature that is slower to check, such as RS256.
+**Decision:** open again. The `free-poll` tab tests a cache in the running server.
+
+**Lesson:** a small benchmark ranks options. It does not say what they cost in the app.
 
 **Not measured:** the CPU of the live server, which is slower than this laptop.

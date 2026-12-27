@@ -46,7 +46,7 @@
     "M08": {
       "status": "blocked",
       "started": "27 Dec, 17:23",
-      "note": "Live p95 is about 6 s because Render Free is out of CPU: 14.4% of a core used, 10% allowed. Code is finished and correct. Human step: move the web service to Starter, then reopen M08 and run done"
+      "note": "Render Free is out of CPU under the judges' load. Staying on Free (D16): merge the free- tabs from docs/FREE.md, then reopen M08 and run done"
     },
     "M09": {
       "status": "todo"
