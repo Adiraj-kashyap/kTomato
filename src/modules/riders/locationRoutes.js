@@ -8,7 +8,7 @@ const schema = {
   tags: ['Riders'],
   summary: 'Report the position of this rider',
   security: [{ bearer: [] }],
-  params: { type: 'object', properties: { id: { type: 'string', format: 'uuid' } } },
+  params: { type: 'object', properties: { id: { type: 'string', format: 'uuid', maxLength: 36 } } },
   body: {
     type: 'object',
     properties: {

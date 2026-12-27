@@ -53,6 +53,14 @@ test('only the rider may move the rider', async (t) => {
   assert.equal((await ping(app, customer, here)).statusCode, 403); // the right id, the wrong role
 });
 
+test('an admin cannot store an id that Postgres cannot read', async (t) => {
+  const { app } = await testApp(t);
+  const { riders: [rider] } = await createActors(app, { riders: 1 });
+  const admin = app.jwt.sign({ sub: rider.id, role: 'admin' });
+  assert.equal((await ping(app, { id: `urn:uuid:${rider.id}` }, here, admin)).statusCode, 400);
+  assert.equal((await ping(app, rider, here, admin)).statusCode, 200);
+});
+
 test('500 pings at once all succeed', async (t) => {
   const { app } = await testApp(t);
   const { riders } = await createActors(app, { riders: 500 });
