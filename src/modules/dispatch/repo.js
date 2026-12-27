@@ -49,13 +49,9 @@ export const offerOrder = (db, orderId, near, ttlSeconds) => db.tx(async (client
   const rider = await reserveFirst(client, rank(candidates, order));
   if (!rider) return { outcome: 'BUSY' };
   const [offer] = await client.query(`
-    WITH offer AS (
-      INSERT INTO offers (order_id, rider_id, distance_m, expires_at) VALUES ($1, $2, $3, now() + make_interval(secs => $4))
-      RETURNING id, order_id, rider_id, expires_at
-    ), event AS (
-      INSERT INTO order_events (order_id, type, actor_role, actor_id, at) SELECT order_id, 'OFFERED', 'rider', rider_id, clock_timestamp() FROM offer
-    )
-    SELECT * FROM offer`, [orderId, rider.id, rider.distance_m, ttlSeconds]);
+    INSERT INTO offers (order_id, rider_id, distance_m, expires_at) VALUES ($1, $2, $3, now() + make_interval(secs => $4))
+    RETURNING id, order_id, rider_id, expires_at`, [orderId, rider.id, rider.distance_m, ttlSeconds]);
+  await addEvent(client, orderId, 'OFFERED', rider.id);
   return { outcome: 'OFFERED', offer };
 });
 
@@ -74,12 +70,9 @@ export const acceptOffer = (db, { id, order_id, rider_id }) => db.tx(async (clie
       WHERE id = $1 AND status = 'PENDING' AND expires_at > now()
         AND EXISTS (SELECT 1 FROM orders WHERE id = $2 AND status = 'READY' AND rider_id IS NULL)
       RETURNING order_id
-    ), assigned AS (
-      UPDATE orders SET rider_id = $3, assigned_at = clock_timestamp() FROM accepted WHERE orders.id = accepted.order_id RETURNING orders.*
-    ), event AS (
-      INSERT INTO order_events (order_id, type, actor_role, actor_id, at) SELECT id, 'ASSIGNED', 'rider', rider_id, assigned_at FROM assigned
     )
-    SELECT * FROM assigned`, [id, order_id, rider_id]);
+    UPDATE orders SET rider_id = $3, assigned_at = clock_timestamp() FROM accepted WHERE orders.id = accepted.order_id RETURNING orders.*`, [id, order_id, rider_id]);
+  if (assigned) await addEvent(client, order_id, 'ASSIGNED', rider_id);
   return assigned;
 });
 

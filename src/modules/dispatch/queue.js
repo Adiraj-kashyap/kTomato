@@ -21,34 +21,21 @@ export function createDispatchQueue({ commands }) {
     defaultJobOptions: { removeOnComplete: true, removeOnFail: true },
   });
   queue.on('error', logError);
-  const timers = new Map();
   const add = async (jobs) => {
     if (jobs.length) await withTimeout(queue.addBulk(jobs)).catch(logError);
   };
-  const expireNow = (offers) => add(offers.map(({ id, order_id }) => ({
-    name: 'expire', data: { orderId: order_id, offerId: id }, opts: { jobId: `expire-${id}-now` },
-  })));
   return {
     // Two jobs with the same order and tag at the same time become one.
     dispatch: (orderIds, { tag = 0, attempt = 0, delay = 0, priority } = {}) => add(orderIds.map((orderId) => ({
       name: 'dispatch', data: { orderId, attempt }, opts: { jobId: `dispatch-${orderId}-${tag}`, delay, priority },
     }))),
-    // A timer and not a delayed job, because nearly every offer is answered in time. After a crash the sweeper finds the offer.
-    expireLater(offer, ttlSeconds) {
-      timers.set(offer.id, setTimeout(() => {
-        timers.delete(offer.id);
-        expireNow([offer]);
-      }, ttlSeconds * 1000 + EXPIRY_MARGIN_MS));
-    },
-    answered(offerId) {
-      clearTimeout(timers.get(offerId));
-      timers.delete(offerId);
-    },
-    expireNow,
+    expireLater: ({ id, order_id }, ttlSeconds) => add([{
+      name: 'expire', data: { orderId: order_id, offerId: id }, opts: { jobId: `expire-${id}`, delay: ttlSeconds * 1000 + EXPIRY_MARGIN_MS },
+    }]),
+    expireNow: (offers) => add(offers.map(({ id, order_id }) => ({
+      name: 'expire', data: { orderId: order_id, offerId: id }, opts: { jobId: `expire-${id}-now` },
+    }))),
     counts: () => withTimeout(queue.getJobCounts('waiting', 'prioritized', 'active', 'delayed')),
-    close: () => {
-      for (const timer of timers.values()) clearTimeout(timer);
-      return queue.close();
-    },
+    close: () => queue.close(),
   };
 }

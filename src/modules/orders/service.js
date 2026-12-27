@@ -72,11 +72,13 @@ export async function transition(deps, actor, { id, to, reason }) {
     if (!current) throw NO_ORDER();
     const refusal = check(current, to, actor);
     if (refusal) throw REFUSALS[refusal](current.status, to);
-    if (current.status === to) return { order: await findOrder(client, id), changed: false };
-    const moved = await moveOrder(client, { id, to, actor, reason });
-    if (current.status === 'READY' && to === 'CANCELLED') await releaseOffer(client, id);
-    if (to === 'DELIVERED') await freeRiderSlot(client, current.rider_id);
-    return { order: moved, changed: true };
+    const isRepeat = current.status === to;
+    if (!isRepeat) {
+      await moveOrder(client, { id, to, actor, reason });
+      if (current.status === 'READY' && to === 'CANCELLED') await releaseOffer(client, id);
+      if (to === 'DELIVERED') await freeRiderSlot(client, current.rider_id);
+    }
+    return { order: await findOrder(client, id), changed: !isRepeat };
   });
   if (changed) await onStatusChanged(deps, order);
   return order;

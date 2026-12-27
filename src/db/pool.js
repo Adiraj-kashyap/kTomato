@@ -6,7 +6,6 @@ export function createDb({ databaseUrl, production }) {
   const pool = new pg.Pool({
     connectionString: databaseUrl,
     max: 10,
-    pipeline: true, // queries of one transaction may be sent without waiting for the answer to the one before
     connectionTimeoutMillis: 5000,
     keepAlive: true,
     // shortcut: encrypted, but the server is not authenticated, because Supabase signs with its own CA. Upgrade by shipping that CA file.
@@ -23,11 +22,8 @@ export function createDb({ databaseUrl, production }) {
     const client = await pool.connect();
     let broken;
     try {
-      // Sent together with the first query of fn, which saves a round trip.
-      const begun = client.query('BEGIN');
-      begun.catch(() => {}); // awaited below, but fn may fail first
+      await client.query('BEGIN');
       const result = await fn({ query: async (sql, params) => (await client.query(sql, params)).rows });
-      await begun;
       await client.query('COMMIT');
       return result;
     } catch (err) {

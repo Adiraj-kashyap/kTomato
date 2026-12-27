@@ -1,6 +1,6 @@
 import { AppError, conflict, notFound } from '../../lib/errors.js';
 import { hashBody } from '../orders/body.js';
-import { lockOrder, moveOrder } from '../orders/repo.js';
+import { findOrder, lockOrder, moveOrder } from '../orders/repo.js';
 import { onStatusChanged } from '../orders/service.js';
 import { findEventHash, insertEvent, setPaymentStatus } from './repo.js';
 
@@ -15,7 +15,8 @@ async function applyPayment(client, order, outcome, autoAccept) {
   if (outcome === 'ALREADY_PAID') return null;
   await setPaymentStatus(client, order.id, outcome === 'REFUND_DUE' ? 'REFUND_DUE' : 'PAID');
   if (outcome === 'REFUND_DUE' || !autoAccept) return null;
-  return moveOrder(client, { id: order.id, to: 'ACCEPTED', actor: SYSTEM });
+  await moveOrder(client, { id: order.id, to: 'ACCEPTED', actor: SYSTEM });
+  return findOrder(client, order.id);
 }
 
 // The event must already have a valid signature.
