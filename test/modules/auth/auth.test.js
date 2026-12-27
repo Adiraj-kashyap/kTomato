@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHmac, randomUUID } from 'node:crypto';
 import { authenticate, requireRole, requireSelf } from '../../../src/modules/auth/guards.js';
 import { seed } from '../../../src/db/seed.js';
+import { ownStores } from '../../dispatchWorld.js';
 import { bearer, createActors, testApp } from '../../helpers.js';
 
 const post = (app, url, payload) => app.inject({ method: 'POST', url, payload });
@@ -52,7 +53,7 @@ test('a wrong password and an unknown email look the same', async (t) => {
 });
 
 test('seeding again, or during another seed, adds nothing', async (t) => {
-  const { db } = await testApp(t);
+  const { db } = await testApp(t, await ownStores(4)); // it empties the demo menu, which other test files read
   const mine = "restaurant_id = (SELECT id FROM users WHERE email = 'restaurant@tomato.live')";
   const menuSize = async () => (await db.query(`SELECT count(*)::int AS n FROM menu_items WHERE ${mine}`))[0].n;
   await seed(db);

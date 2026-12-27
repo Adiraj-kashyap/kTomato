@@ -23,3 +23,12 @@ export async function dispatchTimes(db) {
     ) waits WHERE ms IS NOT NULL`, [WINDOW]);
   return row;
 }
+
+export const recentOrders = (db) => db.query(`
+  SELECT id, status, payment_status, rider_id, prep_minutes, pickup_lat, pickup_lng, drop_lat, drop_lng,
+         created_at, accepted_at, ready_at, assigned_at, picked_up_at, delivered_at, cancelled_at
+  FROM orders WHERE status IN ('PLACED', 'ACCEPTED', 'READY', 'PICKED_UP') OR greatest(delivered_at, cancelled_at) > now() - interval '24 hours'`);
+
+export const offerEvents = (db, orderIds) => db.query(`
+  SELECT order_id, type FROM order_events
+  WHERE order_id = ANY($1::uuid[]) AND type IN ('OFFERED', 'OFFER_EXPIRED', 'OFFER_DECLINED')`, [orderIds]);

@@ -21,6 +21,8 @@ export function loadConfig(env = process.env) {
     webhookSecret: text('PAYMENT_WEBHOOK_SECRET'),
     autoAcceptOnPayment: env.AUTO_ACCEPT_ON_PAYMENT !== 'false',
     evalEnabled: env.EVAL_ENABLED === 'true',
+    openrouterKey: env.OPENROUTER_API_KEY || null, // without it, support answers from the template
+    openrouterModels: (env.OPENROUTER_MODELS || 'nvidia/nemotron-3.5-lightning:free,openrouter/free').split(',').map((model) => model.trim()).filter(Boolean),
     offerTtlSeconds: integer('OFFER_TTL_SECONDS', 30, 1, 3600),
   };
   if (config.jwtSecret && config.jwtSecret.length < 32) problems.push('JWT_SECRET must have at least 32 characters');

@@ -39,7 +39,7 @@ Prefer AWS? One small EC2 instance running Docker Compose (app, Redis, Postgres,
    - Build: `npm ci --include=dev && (test -d web && npm run build || true)`
    - Start: `npm run migrate && npm run seed && npm start`
    - Health check path: `/healthz`
-   - Environment: `NODE_VERSION=22`, `NODE_ENV=production`, `DATABASE_URL` (Supabase), `REDIS_URL` (Render internal), `JWT_SECRET` (new random value, not your local one), `PAYMENT_WEBHOOK_SECRET=whsec_aiopen_r2_test`, `EVAL_ENABLED=true`, `OFFER_TTL_SECONDS=30`. Do not set PORT, Render does.
+   - Environment: `NODE_VERSION=22`, `NODE_ENV=production`, `DATABASE_URL` (Supabase), `REDIS_URL` (Render internal), `JWT_SECRET` (new random value, not your local one), `PAYMENT_WEBHOOK_SECRET=whsec_aiopen_r2_test`, `EVAL_ENABLED=true`, `OFFER_TTL_SECONDS=30`, `OPENROUTER_API_KEY` and `OPENROUTER_MODELS=nvidia/nemotron-3.5-lightning:free,openrouter/free` (M09, optional). Do not set PORT, Render does.
 5. Put the https address in `.env` as `PUBLIC_URL`.
 6. **UptimeRobot**: HTTP monitor on `https://<app>/healthz`, every 5 minutes.
 

@@ -49,7 +49,9 @@
       "note": "Render Free is out of CPU under the judges' load. Staying on Free (D16): merge the free- tabs from docs/FREE.md, then reopen M08 and run done"
     },
     "M09": {
-      "status": "todo"
+      "status": "done",
+      "started": "27 Dec, 19:12",
+      "finished": "27 Dec, 19:29"
     },
     "M10": {
       "status": "todo"

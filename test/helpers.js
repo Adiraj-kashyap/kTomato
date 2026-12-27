@@ -6,7 +6,7 @@ import { createDispatchQueue } from '../src/modules/dispatch/queue.js';
 import { createRedis } from '../src/redis.js';
 
 export function testConfig() {
-  const config = { ...loadConfig(), logLevel: 'silent' };
+  const config = { ...loadConfig(), logLevel: 'silent', openrouterKey: null };
   for (const url of [config.databaseUrl, config.redisUrl]) {
     if (!['localhost', '127.0.0.1'].includes(new URL(url).hostname)) throw new Error('Tests write data, so DATABASE_URL and REDIS_URL must point at localhost. Fix .env, see .env.example');
   }

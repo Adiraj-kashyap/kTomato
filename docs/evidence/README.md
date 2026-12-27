@@ -69,3 +69,4 @@ One row when a feature or a tech choice is added, replaced or switched off. Newe
 | 27 Dec 2026 | M07 | SSE stream, fed by Redis pub/sub over one connection per process | nothing | E04: an update arrives in 17.587 ms p95, with polling every 2 s in 1930.325 ms |
 | 27 Dec 2026 | M08 | Sweeper jobs with a lower priority than new orders | one queue order for all | READY to offer beside 150 orders nobody can serve and 6,000 silent riders: p95 3832 to 1171 ms |
 | 27 Dec 2026 | M08 | Silent riders leave the search set after 60 s, checked every 15 s | after 10 minutes, checked every 60 s | Same setup, after the first clean-up: p50 21 ms, p95 35 ms |
+| 27 Dec 2026 | M09 | Support answers: a free model through OpenRouter picks the facts and words them, `verifyAnswer` checks the text, a template stands in | nothing | Grounded answers. Three real questions took 2.6 to 4.5 s. The template takes 51 ms p50 on a busy laptop. Delay reasons are rules, not the model |

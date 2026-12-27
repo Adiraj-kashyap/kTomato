@@ -10,6 +10,8 @@ import { orderRoutes } from './modules/orders/routes.js';
 import { paymentRoutes } from './modules/payments/routes.js';
 import { locationRoutes } from './modules/riders/locationRoutes.js';
 import { riderRoutes } from './modules/riders/routes.js';
+import { createChat } from './modules/support/llm.js';
+import { supportRoutes } from './modules/support/routes.js';
 import { trackingRoutes } from './modules/tracking/routes.js';
 
 const QUIET = new Set(['/healthz', '/api/riders/:id/location']);
@@ -97,6 +99,7 @@ export async function buildApp(deps) {
   riderRoutes(app, deps);
   locationRoutes(app, deps);
   trackingRoutes(app, deps);
+  supportRoutes(app, { ...deps, chat: createChat(deps.config) });
   opsRoutes(app, deps);
   return app;
 }

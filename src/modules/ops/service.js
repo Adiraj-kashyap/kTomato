@@ -1,5 +1,7 @@
 import { countOnline } from '../riders/location.js';
-import { dispatchTimes, openOffers, ordersByStatus } from './repo.js';
+import { delayReason } from '../support/delay.js';
+import { livePositions } from '../tracking/state.js';
+import { dispatchTimes, offerEvents, openOffers, ordersByStatus, recentOrders } from './repo.js';
 
 // This page matters most while Redis is down, so its two numbers become null instead of failing the rest.
 const orNull = (promise) => promise.catch((err) => {
@@ -15,4 +17,20 @@ export async function getMetrics({ db, redis, queue }) {
   const { user, system } = process.cpuUsage();
   const server = { uptime_s: process.uptime(), cpu_s: (user + system) / 1e6 };
   return { orders, open_offers, online_riders, queue: queued, dispatch, server };
+}
+
+export async function getDelays({ db, redis }, now = Date.now()) {
+  const rows = await recentOrders(db);
+  const [events, positions] = await Promise.all([
+    offerEvents(db, rows.filter((row) => row.ready_at).map((row) => row.id)), livePositions(redis.commands, rows),
+  ]);
+  const byOrder = Map.groupBy(events, (event) => event.order_id);
+  const counts = {};
+  const orders = rows.map((order) => {
+    const position = positions.get(order.id);
+    const { reason, ...delay } = delayReason({ order, events: byOrder.get(order.id) ?? [], rider: position && { lastSeenAt: position.seenAt }, now });
+    counts[reason] = (counts[reason] ?? 0) + 1;
+    return { order_id: order.id, status: order.status, delay_reason: reason, ...delay };
+  });
+  return { counts, orders: orders.filter((o) => o.delay_reason !== 'ON_TIME').sort((a, b) => b.late_by_seconds - a.late_by_seconds).slice(0, 200) };
 }
