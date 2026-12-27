@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tomato Live dispatch board</title>
+  <meta name="description" content="Watch a food delivery backend offer each ready order to the nearest rider.">
+  <meta name="theme-color" content="#D7DDD6">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23E5341D'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <header>
+    <p class="brand">Tomato Live</p>
+    <h1>Every ready order goes to the nearest rider</h1>
+    <p>This board plays riders, kitchens and customers against the real API. If the server stops, the board stops.</p>
+    <div class="controls">
+      <button id="rush" type="button" aria-disabled="true">Start a dinner rush</button>
+      <a href="/docs">API docs</a>
+      <a href="https://github.com/Adiraj-kashyap/kTomato">Code on GitHub</a>
+    </div>
+    <p id="message" role="status">Checking that the server is awake.</p>
+  </header>
+
+  <section class="city" aria-label="City map">
+    <div id="map"></div>
+    <p id="map-message">Cutting out the city.</p>
+    <ul class="key">
+      <li class="idle">Idle rider</li>
+      <li class="offered">Open offer</li>
+      <li class="job">Rider on a job</li>
+      <li class="kitchen">Kitchen</li>
+    </ul>
+  </section>
+
+  <section class="riders" aria-labelledby="riders-title">
+    <h2 id="riders-title">Riders</h2>
+    <p id="riders-empty">No riders on shift. Start a dinner rush to bring in 12.</p>
+    <ul id="riders"></ul>
+  </section>
+
+  <section class="tickets" aria-labelledby="tickets-title">
+    <h2 id="tickets-title">Tickets</h2>
+    <p id="tickets-empty">No orders yet. Start a dinner rush and tickets print here.</p>
+    <ol id="tickets"></ol>
+  </section>
+</body>
+</html>

@@ -1,0 +1,107 @@
+@font-face { font-family: 'Barlow Condensed'; font-weight: 500; font-display: swap; src: url(./fonts/barlow-condensed-500.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 700; font-display: swap; src: url(./fonts/barlow-condensed-700.woff2) format('woff2'); }
+@font-face { font-family: 'Martian Mono'; font-weight: 400 700; font-display: swap; src: url(./fonts/martian-mono.woff2) format('woff2'); }
+
+:root {
+  --ground: #D7DDD6; --card: #F4F6F3; --ink: #17201B;
+  --tomato: #E5341D; --mustard: #E0A100; --idle: #6F8791;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+ul, ol { list-style: none; padding: 0; }
+
+body {
+  display: grid; height: 100dvh; min-height: 560px; overflow: hidden;
+  grid-template: "head tickets" auto "city tickets" minmax(0, 1fr) "riders tickets" auto / minmax(0, 1fr) 340px;
+  background: var(--ground); color: var(--ink);
+  font: 500 1.125rem/1.4 'Barlow Condensed', 'Arial Narrow', sans-serif;
+}
+
+header { grid-area: head; padding: 24px 32px 0; }
+header p { max-width: 62ch; }
+.brand { font-weight: 700; }
+h1 { font-size: clamp(2.25rem, 4.2vw, 3.75rem); line-height: 0.98; letter-spacing: -0.01em; margin: 4px 0 10px; text-wrap: balance; }
+h2 { font-size: 1.375rem; line-height: 1.2; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin: 16px 0 10px; }
+#message.error { border-left: 4px solid var(--tomato); padding-left: 10px; }
+
+a { color: inherit; text-underline-offset: 3px; padding: 6px 0; }
+a:hover { text-decoration-thickness: 2px; }
+button { font: inherit; color: inherit; cursor: pointer; border: 2px solid var(--ink); background: var(--card); }
+#rush { min-width: 11em; padding: 9px 20px; font-size: 1.25rem; font-weight: 700; background: var(--ink); color: var(--card); }
+#rush[aria-disabled='true'] { background: none; color: var(--ink); border-style: dashed; cursor: progress; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+.city { grid-area: city; position: relative; min-height: 0; }
+#map { position: absolute; inset: 0; opacity: 0; overflow: hidden; }
+#map.shown { opacity: 1; transition: opacity 0.7s; }
+#map canvas { display: block; cursor: grab; }
+#map canvas:active { cursor: grabbing; }
+#map canvas:focus-visible { outline-offset: -4px; }
+#map-message { position: absolute; inset: 40% 24px auto; text-align: center; }
+.labels { position: absolute; inset: 0; pointer-events: none; }
+.labels span { position: absolute; top: 0; left: 0; padding: 0 4px; background: var(--card); border: 1px solid var(--ink); font: 700 0.6875rem/1.5 'Martian Mono', monospace; white-space: nowrap; }
+.key { position: absolute; left: 32px; bottom: 8px; display: flex; flex-direction: column; pointer-events: none; }
+.key li::before { content: ''; display: inline-block; width: 11px; height: 11px; margin-right: 7px; border-radius: 50%; background: var(--mark); }
+.key .kitchen::before { border-radius: 0; }
+
+.idle, [data-state='idle'] { --mark: var(--idle); }
+.offered, [data-state='offered'] { --mark: var(--mustard); }
+.job, [data-state='job'] { --mark: var(--tomato); }
+.kitchen { --mark: var(--ink); }
+
+.flat { width: 100%; height: 100%; }
+.flat .slab { fill: #E3E8E1; }
+.flat .river { fill: #A9BCC2; }
+.flat .building { fill: var(--card); stroke: var(--ink); stroke-width: 0.15; }
+.flat g { fill: var(--mark); }
+.flat line { stroke: var(--mark); stroke-width: 0.7; }
+.flat .door { fill: var(--tomato); }
+.flat text { fill: var(--ink); stroke: var(--card); stroke-width: 1; paint-order: stroke; font: 700 3.4px 'Martian Mono', monospace; text-anchor: middle; }
+
+.riders { grid-area: riders; padding: 12px 32px 20px; }
+#riders { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 0 20px; }
+.rider { display: grid; grid-template-columns: 2.6em 1fr auto; align-items: center; padding: 3px 0; border-bottom: 1px solid var(--ink); }
+.rider .number { font: 700 0.8125rem/1.6 'Martian Mono', monospace; border-left: 8px solid var(--mark); padding-left: 6px; }
+.rider.silenced .number { border-left-style: dotted; }
+.silence { padding: 0 8px; border-width: 1px; min-height: 26px; }
+.silence:hover { background: var(--ink); color: var(--card); }
+
+.tickets { grid-area: tickets; display: flex; flex-direction: column; min-height: 0; padding: 24px 24px 0 0; }
+.tickets h2 { padding: 7px 14px; background: var(--ink); color: var(--card); }
+#tickets-empty { padding: 16px 14px; }
+#tickets { overflow-y: auto; min-height: 0; padding: 0 10px 24px; display: grid; gap: 14px; align-content: start; }
+/* The perforation is a row of holes punched out of the bottom edge. */
+.ticket {
+  position: relative; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 14px 14px 20px;
+  background: var(--card); font: 400 0.75rem/1.5 'Martian Mono', monospace;
+  mask: radial-gradient(circle at 6px 100%, #0000 4px, #000 4.5px) 0 0 / 12px 100%;
+  animation: print 0.45s steps(9);
+}
+.ticket .number { font-size: 1.125rem; font-weight: 700; }
+.ticket .from { align-self: center; }
+.ticket .items { overflow-wrap: anywhere; }
+.ticket .total { justify-self: end; font-weight: 700; }
+.ticket .line { grid-column: 1 / -1; border-top: 1px dashed var(--ink); padding-top: 7px; margin-top: 4px; }
+.stamp { grid-column: 1 / -1; justify-self: end; padding: 0 9px; border: 3px solid var(--mark); font: 700 1.1875rem/1.35 'Barlow Condensed', sans-serif; transform: rotate(-3deg); }
+.ticket { --mark: var(--idle); }
+.ticket[data-status='READY'] { --mark: var(--mustard); }
+.ticket[data-status='PICKED_UP'] { --mark: var(--tomato); }
+.ticket[data-status='DELIVERED'] { --mark: var(--ink); }
+@keyframes print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+
+@media (max-width: 860px) {
+  body { display: block; height: auto; min-height: 0; overflow: visible; }
+  header { padding: 20px 16px 0; }
+  .city { height: 58vh; min-height: 340px; }
+  #map { bottom: 60px; }
+  .key { left: 16px; right: 16px; flex-flow: row wrap; gap: 0 18px; }
+  .riders { padding: 20px 16px; }
+  #riders { grid-template-columns: repeat(auto-fill, minmax(164px, 1fr)); gap: 0 16px; }
+  .silence { min-height: 36px; margin: 2px 0; }
+  .tickets { padding: 0 16px 32px; }
+  #tickets { padding: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { animation: none !important; transition: none !important; }
+}
