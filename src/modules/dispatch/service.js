@@ -2,6 +2,7 @@ import { afterCommit } from '../../lib/afterCommit.js';
 import { conflict, forbidden, notFound } from '../../lib/errors.js';
 import { keys } from '../../redis.js';
 import { findNear, positionsOf } from '../riders/location.js';
+import { noteOffer } from '../riders/offerHint.js';
 import { publishOrder } from '../tracking/publisher.js';
 import { acceptOffer, closeOffer, findOffer, findWaiting, offerOrder, waitingNear } from './repo.js';
 
@@ -31,6 +32,7 @@ export async function dispatchOrder(deps, { orderId, attempt = 0 }) {
   for (const { km, limit } of RINGS) {
     const { outcome, offer } = await tryRing(deps, orderId, await findNear(redis.commands, pickup, km, limit));
     if (outcome === 'CLOSED') return;
+    if (outcome === 'OFFERED') noteOffer(db, offer.rider_id);
     if (outcome === 'OFFERED') return queue.expireLater(offer, config.offerTtlSeconds);
   }
   if (attempt < LAST_ATTEMPT) await queue.dispatch([orderId], { tag: attempt + 1, attempt: attempt + 1, delay: RETRY_MS[attempt] });

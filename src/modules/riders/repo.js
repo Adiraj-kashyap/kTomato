@@ -4,3 +4,8 @@ export const openOffers = (client, riderId) => client.query(`
   FROM offers f JOIN orders o ON o.id = f.order_id
   WHERE f.rider_id = $1 AND f.status = 'PENDING' AND f.expires_at > now()
   ORDER BY f.expires_at`, [riderId]);
+
+export async function ridersWithOffers(client) {
+  const rows = await client.query("SELECT rider_id FROM offers WHERE status = 'PENDING' AND expires_at > now()");
+  return rows.map((row) => row.rider_id);
+}
