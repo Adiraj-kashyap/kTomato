@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { createServer } from 'node:http';
-import { makePlan, moveToward, readOptions, seededRandom, sign, simulate } from '../scripts/simulate.js';
+import { makePlan, moveToward, readOptions, seededRandom, simulate } from '../scripts/simulate.js';
+import { sign } from '../src/modules/payments/provider.js';
 
 const metres = (a, b) => Math.hypot(a.lat - b.lat, (a.lng - b.lng) * Math.cos((a.lat * Math.PI) / 180)) * 111_320;
 // 320 times faster: a 5 s ping becomes 15.6 ms, the shortest wait Windows timers can keep.

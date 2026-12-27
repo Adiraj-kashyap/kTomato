@@ -14,7 +14,7 @@ const REFUSALS = {
 };
 
 // Runs after commit. M06 enqueues dispatch here and M07 publishes the change.
-async function onStatusChanged(_order) {}
+export async function onStatusChanged(_order) {}
 
 async function buildOrder(db, customerId, body) {
   const itemRefs = body.items.map((item) => item.menu_item_id?.toLowerCase() ?? item.name);

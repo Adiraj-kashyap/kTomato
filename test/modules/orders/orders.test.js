@@ -10,11 +10,11 @@ const drop = { lat: 12.99, lng: 80.24 };
 const items = [{ name: 'Paneer roll', qty: 2, price: 120 }];
 
 async function world(t, counts = {}) {
-  const { app, db } = await testApp(t);
+  const { app, db, beforeClose } = await testApp(t);
   const actors = await createActors(app, { riders: 1, restaurants: 1, customers: 2, ...counts });
   const { restaurants: [restaurant], customers: [customer, stranger], riders: [rider] } = actors;
   // Rows left behind would be found by later sweeps.
-  t.after(() => db.query('DELETE FROM orders WHERE restaurant_id = $1', [restaurant.id]).catch(() => {}));
+  beforeClose(() => db.query('DELETE FROM orders WHERE restaurant_id = $1', [restaurant.id]));
   const send = (method, url, token, payload, headers) => app.inject({ method, url, payload, headers: { ...(token && bearer(token)), ...headers } });
   const create = (body = {}, key = randomUUID(), who = customer) =>
     send('POST', '/api/orders', who.token, { restaurant_id: restaurant.id, items, drop, ...body }, { 'idempotency-key': key });
@@ -27,7 +27,7 @@ async function world(t, counts = {}) {
     for (const step of ['ACCEPTED', 'READY'].slice(0, ['PLACED', 'ACCEPTED', 'READY'].indexOf(status))) assert.equal((await move(id, step, restaurant)).statusCode, 200);
     return id;
   };
-  return { app, db, restaurant, customer, stranger, rider, send, create, move, pay, events, at };
+  return { app, db, beforeClose, restaurant, customer, stranger, rider, send, create, move, pay, events, at };
 }
 // What M06 will do when a rider is offered an order, and accepts.
 async function offer(db, orderId, riderId, status) {
@@ -101,7 +101,7 @@ test('a real restaurant uses its menu, and one without a location takes no order
   const w = await world(t);
   await seed(w.db);
   const [kitchen] = await w.db.query("SELECT u.id, m.id AS item FROM users u JOIN menu_items m ON m.restaurant_id = u.id AND m.name = 'Paneer roll' WHERE u.email = 'restaurant@tomato.live'");
-  t.after(() => w.db.query('DELETE FROM orders WHERE customer_id = $1', [w.customer.id]).catch(() => {}));
+  w.beforeClose(() => w.db.query('DELETE FROM orders WHERE customer_id = $1', [w.customer.id]));
   const res = await w.create({ restaurant_id: kitchen.id, items: [{ item_id: kitchen.item, qty: 2 }] });
   assert.deepEqual([res.statusCode, res.json().total], [201, 240], res.body);
   refused(await w.create({ restaurant_id: kitchen.id }), 400, 'VALIDATION_ERROR');

@@ -16,7 +16,7 @@ JSON everywhere. Auth: `Authorization: Bearer <JWT>`. Token payload: `{ sub, rol
 | 401 | no token, bad token, bad login, bad or stale webhook signature | UNAUTHENTICATED, BAD_CREDENTIALS, BAD_SIGNATURE, STALE_SIGNATURE |
 | 403 | wrong role, or someone else's resource | FORBIDDEN |
 | 404 | does not exist | NOT_FOUND, ORDER_NOT_FOUND, OFFER_NOT_FOUND, RESTAURANT_NOT_FOUND |
-| 409 | the state does not allow it | ILLEGAL_TRANSITION, PAYMENT_REQUIRED, NO_RIDER, OFFER_EXPIRED, OFFER_NOT_OPEN, IDEMPOTENCY_KEY_REUSED, EMAIL_TAKEN |
+| 409 | the state does not allow it | ILLEGAL_TRANSITION, PAYMENT_REQUIRED, NO_RIDER, OFFER_EXPIRED, OFFER_NOT_OPEN, IDEMPOTENCY_KEY_REUSED, EVENT_ID_REUSED, EMAIL_TAKEN |
 | 422 | valid shape, wrong meaning | AMOUNT_MISMATCH |
 | 429 | rate limited, with `Retry-After` | RATE_LIMITED |
 | 500 | our bug. Generic message, details only in logs | INTERNAL |
@@ -83,6 +83,7 @@ Admin may make any legal transition. Everything else is 409, also a customer who
 
 ### Payments **brief**
 `POST /api/payments/webhook`. `X-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256(secret, "<t>.<raw body>")>`.
+Body: `{ "id": "evt_1", "type": "payment.succeeded", "data": { "order_id": "uuid", "amount": 240 } }`, amount in rupees.
 Order of checks: header shape, signature over the raw bytes in constant time, `|now - t| <= 300`, body schema, order exists, amount equals total.
 200 `{ "received": true, "duplicate": false }`. The same event id again: 200 with `duplicate: true` and no effect. The same id with a different body: 409. Unknown `type`: 200, ignored.
 

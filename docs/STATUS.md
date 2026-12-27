@@ -8,7 +8,7 @@ Written by `node kit/kit.mjs`. Do not edit by hand.
 | M01 | Foundation and first live deploy | part of Engineering 10 | done | 15:50 | 27 Dec, 16:16 | Code, tests, log and learn notes finished and pushed. Tests and local contract check pass. Left, needs user: Render web  |
 | M02 | Auth, roles, eval actors | API design and auth 10 | done | 16:20 | 27 Dec, 16:24 |  |
 | M03 | Orders, state machine, idempotency | State machine 15 | done | 17:00 | 27 Dec, 16:32 |  |
-| M04 | Payment webhook | Payment webhook 10 | todo | 17:25 |  |  |
+| M04 | Payment webhook | Payment webhook 10 | done | 17:25 | 27 Dec, 16:41 |  |
 | M05 | Rider locations | Location store 10 | todo | 17:50 |  |  |
 | M06 | Dispatch worker and offers | Dispatch 20 | todo | 18:50 |  |  |
 | M07 | Live tracking and ETA | Realtime and ETA 15 | todo | 19:30 |  |  |

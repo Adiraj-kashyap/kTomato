@@ -62,3 +62,4 @@ One row when a feature or a tech choice is added, replaced or switched off. Newe
 | 27 Dec 2026 | M01 | Row level security on every table, no policies | tables open to the Supabase REST API roles | Safety. The app is the table owner, so its queries are not restricted |
 | 27 Dec 2026 | M02 | JWT (HS256 only) through `@fastify/jwt`, passwords with Node's own scrypt | nothing | First version. No speed comparison, not measured |
 | 27 Dec 2026 | M03 | Unique constraint for idempotency, row lock plus transition table for status changes | nothing | Correctness. Tests with 25 parallel creates and 20 rounds of READY against CANCELLED. Speed not compared |
+| 27 Dec 2026 | M04 | Signed webhook: HMAC over the raw bytes, event id as primary key | nothing | Correctness. Tests with 10 parallel repeats and 10 rounds of payment against cancel. Speed not compared |

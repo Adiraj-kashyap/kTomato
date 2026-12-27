@@ -6,6 +6,7 @@ import { useJwt } from './modules/auth/guards.js';
 import { authRoutes } from './modules/auth/routes.js';
 import { evalRoutes } from './modules/eval/routes.js';
 import { orderRoutes } from './modules/orders/routes.js';
+import { paymentRoutes } from './modules/payments/routes.js';
 import { locationRoutes } from './modules/riders/locationRoutes.js';
 import { riderRoutes } from './modules/riders/routes.js';
 
@@ -90,6 +91,7 @@ export async function buildApp(deps) {
   authRoutes(app, deps);
   evalRoutes(app, deps);
   orderRoutes(app, deps);
+  paymentRoutes(app, deps);
   riderRoutes(app, deps);
   locationRoutes(app, deps);
   return app;

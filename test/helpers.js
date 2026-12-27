@@ -24,8 +24,16 @@ export async function openApp(t, overrides = {}) {
   const db = createDb(config);
   const redis = createRedis(config);
   const app = await buildApp({ config, db, redis });
-  t.after(async () => { await app.close(); redis.close(); await db.close(); });
-  return { app, db, redis, config };
+  // t.after runs hooks in the order they were added, so a test's own hook would find the pool closed.
+  const cleanups = [];
+  t.after(async () => {
+    try {
+      for (const cleanup of cleanups) await cleanup();
+    } finally {
+      await app.close(); redis.close(); await db.close();
+    }
+  });
+  return { app, db, redis, config, beforeClose: (cleanup) => cleanups.push(cleanup) };
 }
 
 // Usage: const { app, db, redis } = await testApp(t). Everything closes when the test ends.

@@ -19,6 +19,7 @@ export function loadConfig(env = process.env) {
     redisUrl: text('REDIS_URL'),
     jwtSecret: text('JWT_SECRET'),
     webhookSecret: text('PAYMENT_WEBHOOK_SECRET'),
+    autoAcceptOnPayment: env.AUTO_ACCEPT_ON_PAYMENT !== 'false',
     evalEnabled: env.EVAL_ENABLED === 'true',
     offerTtlSeconds: integer('OFFER_TTL_SECONDS', 30, 1, 3600),
   };

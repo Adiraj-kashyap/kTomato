@@ -1,11 +1,12 @@
 // Riders who really move: they ride to the restaurant, then to the customer, using only the public API.
 //   npm run simulate -- --base http://localhost:3000 --riders 100 --orders 200 --seed 1
 // Needs PAYMENT_WEBHOOK_SECRET, and EVAL_ENABLED=true on the server.
-import { createHmac, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { payOrder } from '../src/modules/payments/provider.js';
 
 const PING_MS = 5000;
 const REPORT_MS = 10_000;
@@ -34,10 +35,6 @@ export function moveToward(from, to, metres) {
   if (distance <= metres) return { lat: to.lat, lng: to.lng };
   const share = metres / distance;
   return { lat: from.lat + (to.lat - from.lat) * share, lng: from.lng + (to.lng - from.lng) * share };
-}
-
-export function sign(rawBody, secret, seconds) {
-  return `t=${seconds},v1=${createHmac('sha256', secret).update(`${seconds}.${rawBody}`).digest('hex')}`;
 }
 
 function pointNear(random, center) {
@@ -107,10 +104,7 @@ async function placeOrder(sim, plan) {
     body: { restaurant_id: restaurant.id, items: [{ name: 'Dosa', qty: plan.qty, price: 120 }], drop: plan.drop },
   });
   if (!ok) return void stats.failed++;
-  const raw = JSON.stringify({ id: `evt_${randomUUID()}`, type: 'payment.succeeded', data: { order_id: order.id, amount: order.total } });
-  await call('webhook', 'POST', '/api/payments/webhook', {
-    raw, headers: { 'X-Signature': sign(raw, sim.secret, Math.floor(Date.now() / 1000)) },
-  });
+  await payOrder((event) => call('webhook', 'POST', '/api/payments/webhook', event), sim.secret, order);
   const path = `/api/orders/${order.id}`;
   let last;
   for (const status of ['ACCEPTED', 'READY']) last = await call(status, 'POST', `${path}/status`, { token: restaurant.token, body: { status } });
