@@ -29,7 +29,9 @@ test('counts orders, offers, riders and jobs, and times READY to the first offer
 
   const res = await read(w.app, 'admin');
   assert.equal(res.statusCode, 200, res.body);
-  assert.deepEqual(res.json(), {
+  const { server, ...counters } = res.json();
+  assert.ok(server.cpu_s > 0 && server.uptime_s > 0);
+  assert.deepEqual(counters, {
     orders: { READY: 3 }, open_offers: 1, online_riders: 2, queue: { waiting: 1, prioritized: 1, active: 0, delayed: 1 },
     dispatch: { orders: 2, p50_ms: 200, p95_ms: 290 },
   });

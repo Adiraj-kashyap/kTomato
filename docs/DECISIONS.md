@@ -27,3 +27,7 @@ Append only. Format: what, why, what it costs.
 **D12. Adding a job never fails a request.** The order is already committed, so the request waits at most 2 s for Redis and then answers. The sweeper finds the order in Postgres later.
 
 **D13. Every 15 s the stream compares itself with Postgres.** Pub/sub forgets a message that nobody received, for example while Redis restarts. Without the comparison, a customer could look at an old status until they reload. Cost: one query per process every 15 s, for all watched orders together.
+
+**D14. The sweeper's repairs wait behind new orders.** Before M08, up to 100 orders that nobody could serve went into the queue every 5 s, ahead of new ones. Their jobs now have a priority, and BullMQ runs jobs without one first. Cost: under constant heavy load a lost order waits longer for its repair.
+
+**D15. A silent rider leaves the search set after 60 s, not 10 minutes.** Searches skipped silent riders anyway, but skipping thousands took about 12 ms each, and Redis does one thing at a time. The clean-up runs every 15 s. Cost: a rider who returns is added again by the next ping, which already happened before.

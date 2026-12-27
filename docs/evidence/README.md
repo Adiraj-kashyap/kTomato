@@ -47,7 +47,7 @@ Each is done in its module, after the feature works. At most 20 minutes each. Sk
 | E02-redis-pipeline | M05 | one script, one trip | read then pipeline, one await per command | measured: script faster, p95 1.081 against 1.928 and 4.77 ms |
 | E03-nearest-rider | M05 | Redis GEOSEARCH | distance formula in Postgres | measured: Redis faster, p95 1.549 against 2.414 ms |
 | E04-live-updates | M07 | SSE | polling every 2 s: delay and requests per order | measured: SSE faster, p95 17.587 against 1930.325 ms |
-| E05-token-cache | M08 | verify every time | cached verified tokens | not measured yet |
+| E05-token-cache | M08 | verify every time | cached verified tokens | measured: cache faster, p95 0.022 against 2.068 ms per 100 checks. Not used, the gain is too small |
 
 Choices made for correctness, such as row locks and the unique offer index, are proven by tests that try to break them, not by speed.
 
@@ -67,3 +67,5 @@ One row when a feature or a tech choice is added, replaced or switched off. Newe
 | 27 Dec 2026 | M06 | BullMQ queue, worker and sweeper. Row locks and a load counter in Postgres decide | nothing | Correctness. Tests with 20 equal jobs at once, 50 orders for 10 places, and 100 rounds each of accept against expire and cancel. Speed not compared |
 | 27 Dec 2026 | M06 | `findNear` as one script that filters inside Redis | GEOSEARCH, then ZMSCORE from Node | 20 searches at once among 20,000 riders: all failed after 2 s before, all done in 0.5 s now. E03 p95 2.494 to 1.549 ms |
 | 27 Dec 2026 | M07 | SSE stream, fed by Redis pub/sub over one connection per process | nothing | E04: an update arrives in 17.587 ms p95, with polling every 2 s in 1930.325 ms |
+| 27 Dec 2026 | M08 | Sweeper jobs with a lower priority than new orders | one queue order for all | READY to offer beside 150 orders nobody can serve and 6,000 silent riders: p95 3832 to 1171 ms |
+| 27 Dec 2026 | M08 | Silent riders leave the search set after 60 s, checked every 15 s | after 10 minutes, checked every 60 s | Same setup, after the first clean-up: p50 21 ms, p95 35 ms |

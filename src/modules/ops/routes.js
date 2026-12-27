@@ -5,7 +5,7 @@ const schema = {
   tags: ['Ops'],
   security: [{ bearer: [] }],
   summary: 'Counters and dispatch times. Admin only',
-  description: '`dispatch` is the time from READY to the first offer, over the newest 20,000 order events. `online_riders` and `queue` are null while Redis is down.',
+  description: '`dispatch` is the time from READY to the first offer, over the newest 20,000 order events. `online_riders` and `queue` are null while Redis is down. `server.cpu_s` is the CPU time used since the start.',
 };
 
 export function opsRoutes(app, deps) {
