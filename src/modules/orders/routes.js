@@ -1,4 +1,5 @@
 import { badRequest } from '../../lib/errors.js';
+import { LIMITS, limit } from '../../lib/rateLimit.js';
 import { LAT, LNG, UUID } from '../../lib/schemas.js';
 import { authenticate, requireRole } from '../auth/guards.js';
 import { livePositions } from '../tracking/state.js';
@@ -60,7 +61,7 @@ export function orderRoutes(app, deps) {
   };
   const renderOne = async (row) => (await render([row]))[0];
 
-  app.post('/api/orders', { onRequest: [authenticate, requireRole('customer')], preValidation: prepareCreate, schema: createSchema }, async (req, reply) => {
+  app.post('/api/orders', { onRequest: [authenticate, requireRole('customer')], preValidation: prepareCreate, config: limit(LIMITS.createOrder), schema: createSchema }, async (req, reply) => {
     const { order, replayed } = await createOrder(deps, actorOf(req), req.headers['idempotency-key'], req.body);
     if (replayed) reply.header('Idempotency-Replayed', 'true');
     reply.code(201);

@@ -1,3 +1,4 @@
+import { LIMITS, limit } from '../../lib/rateLimit.js';
 import { UUID } from '../../lib/schemas.js';
 import { authenticate } from '../auth/guards.js';
 import { ask } from './service.js';
@@ -23,6 +24,6 @@ async function normalise({ body }) {
 }
 
 export function supportRoutes(app, deps) {
-  app.post('/api/support/ask', { onRequest: authenticate, preValidation: normalise, schema },
+  app.post('/api/support/ask', { onRequest: authenticate, preValidation: normalise, config: limit(LIMITS.support), schema },
     (req) => ask(deps, { id: req.user.sub, role: req.user.role }, req.body));
 }

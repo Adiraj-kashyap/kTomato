@@ -2,6 +2,7 @@ import Fastify, { LogController } from 'fastify';
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
 import { AppError, badRequest, notFound } from './lib/errors.js';
+import { useRateLimit } from './lib/rateLimit.js';
 import { useJwt } from './modules/auth/guards.js';
 import { authRoutes } from './modules/auth/routes.js';
 import { evalRoutes } from './modules/eval/routes.js';
@@ -92,6 +93,7 @@ export async function buildApp(deps) {
   logRequests(app);
   await useDocs(app);
   await useJwt(app, deps.config);
+  await useRateLimit(app, deps);
   systemRoutes(app, deps);
   authRoutes(app, deps);
   evalRoutes(app, deps);

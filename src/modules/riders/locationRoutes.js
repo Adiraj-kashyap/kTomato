@@ -1,3 +1,4 @@
+import { LIMITS, limit } from '../../lib/rateLimit.js';
 import { LAT, LNG, UUID } from '../../lib/schemas.js';
 import { authenticate, requireRole, requireSelf } from '../auth/guards.js';
 import { wakeWaiting } from '../dispatch/service.js';
@@ -26,7 +27,7 @@ export function locationRoutes(app, deps) {
   const { redis } = deps;
   const self = [authenticate, requireRole('rider'), requireSelf('id')];
 
-  app.post('/api/riders/:id/location', { onRequest: self, schema }, async (req) => {
+  app.post('/api/riders/:id/location', { onRequest: self, config: limit(LIMITS.location), schema }, async (req) => {
     const { lat = req.body.latitude, lng = req.body.longitude, ts } = req.body;
     const id = req.params.id.toLowerCase(); // Postgres ignores the case of a UUID, Redis keys do not
     const ping = await recordPing(redis.commands, { id, lat, lng, ts: typeof ts === 'number' ? ts : Date.parse(ts) });
