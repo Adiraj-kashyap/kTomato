@@ -11,7 +11,7 @@ const clampLat = (lat) => Math.max(-MAX_GEO_LAT, Math.min(MAX_GEO_LAT, lat));
 // The distance treats the earth as flat, which is exact enough between two pings.
 const PING = `
 local geo, seen, loc, orders = unpack(KEYS)
-local id, lat, lng, geoLat, now, ts, ttl, onlineMs = unpack(ARGV)
+local id, lat, lng, geoLat, now, ts, ttl, onlineMs, channel = unpack(ARGV)
 local old = redis.call('HMGET', loc, 'lat', 'lng', 'ts', 'client_ts', 'speed')
 local silent = old[3] and now - old[3]
 -- After a minute of silence any ping counts. Otherwise a phone whose clock was set back would stay stuck.
@@ -33,21 +33,28 @@ redis.call('HSET', loc, 'lat', lat, 'lng', lng, 'ts', now)
 if ts ~= '' then redis.call('HSET', loc, 'client_ts', ts) end
 if speed then redis.call('HSET', loc, 'speed', speed) end
 redis.call('EXPIRE', loc, ttl)
+-- Raw, because most orders have no viewer. The process that holds a stream works out its message.
+local rider = '{"type":"location","rider":{"id":"' .. id .. '","lat":' .. lat .. ',"lng":' .. lng .. ',"speedKmh":' .. (speed or 'null') .. '}}'
+for _, order in ipairs(redis.call('SMEMBERS', orders)) do redis.call('PUBLISH', channel .. order, rider) end
 local cameOnline = not silent or silent > tonumber(onlineMs)
-return { speed and tostring(speed) or false, redis.call('SMEMBERS', orders), cameOnline and 1 or 0 }`;
+return { speed and tostring(speed) or false, cameOnline and 1 or 0 }`;
 
-// One result per rider: { speedKmh, orders, cameOnline }, or null when the ping was older than the stored one.
-// speedKmh is null until there are two pings to compare. ts is the phone's clock in ms, optional.
+const pingArgs = ({ id, lat, lng, ts }, now) => [PING, 4, keys.geo, keys.seen, keys.riderLocation(id), keys.riderOrders(id),
+  id, lat, lng, clampLat(lat), now, Number.isFinite(ts) && ts <= now ? ts : '', // a clock that runs ahead proves nothing
+  POSITION_TTL_S, OFFLINE_MS, keys.orderChannel('')];
+const toPing = (reply) => reply && { speedKmh: reply[0] === null ? null : Number(reply[0]), cameOnline: reply[1] === 1 };
+
+// Also tells the viewers of the orders the rider carries. rider is { id, lat, lng, ts }, ts is the phone's clock in ms, optional.
+// Returns { speedKmh, cameOnline }, or null when the ping was older than the stored one. speedKmh is null until there are two pings to compare.
+// One command and no pipeline: to build one, ioredis copies every script that BullMQ defined on this client.
+export const recordPing = async (redis, rider, now = Date.now()) => toPing(await redis.eval(...pingArgs(rider, now)));
+
+// The same for many riders in one trip. One result per rider.
 export async function recordLocation(redis, riders, now = Date.now()) {
   if (!riders.length) return [];
   const pipeline = redis.pipeline();
-  for (const { id, lat, lng, ts } of riders) {
-    const clientTs = Number.isFinite(ts) && ts <= now ? ts : ''; // a clock that runs ahead proves nothing
-    pipeline.eval(PING, 4, keys.geo, keys.seen, keys.riderLocation(id), keys.riderOrders(id),
-      id, lat, lng, clampLat(lat), now, clientTs, POSITION_TTL_S, OFFLINE_MS);
-  }
-  const replies = await run(pipeline);
-  return replies.map((reply) => reply && { speedKmh: reply[0] === null ? null : Number(reply[0]), orders: reply[1], cameOnline: reply[2] === 1 });
+  for (const rider of riders) pipeline.eval(...pingArgs(rider, now));
+  return (await run(pipeline)).map(toPing);
 }
 
 const online = (seen, now) => seen !== null && now - Number(seen) <= OFFLINE_MS;
@@ -71,9 +78,8 @@ export async function findNear(redis, { lat, lng }, radiusKm, limit, now = Date.
 
 // One result per id. Null when the rider has not been heard from for an hour.
 export async function positionsOf(redis, ids, now = Date.now()) {
-  const pipeline = redis.pipeline();
-  for (const id of ids) pipeline.hmget(keys.riderLocation(id), 'lat', 'lng', 'ts', 'speed');
-  return (await run(pipeline)).map(([lat, lng, ts, speed]) => lat === null ? null : {
+  const stored = await Promise.all(ids.map((id) => redis.hmget(keys.riderLocation(id), 'lat', 'lng', 'ts', 'speed')));
+  return stored.map(([lat, lng, ts, speed]) => lat === null ? null : {
     lat: Number(lat), lng: Number(lng), speedKmh: speed === null ? null : Number(speed), seenAt: Number(ts), online: online(ts, now),
   });
 }

@@ -108,12 +108,21 @@ test('speed is smoothed, clamped, and ignores jumps', async (t) => {
   about(await ride(90), 45);
 });
 
-test('a ping returns the orders the rider carries, and the position expires', async (t) => {
-  const redis = open(t);
+test('a ping goes to the channel of each order the rider carries, and the position expires', async (t) => {
+  const clients = createRedis(testConfig());
+  t.after(() => clients.close());
+  const redis = clients.commands;
   const id = randomUUID();
-  await redis.sadd(keys.riderOrders(id), 'order-1');
-  const [result] = await recordLocation(redis, [{ id, ...place() }], T0);
-  assert.deepEqual(result, { speedKmh: null, orders: ['order-1'], cameOnline: true });
+  await redis.sadd(keys.riderOrders(id), `order-${id}`);
+  await clients.subscriber.subscribe(keys.orderChannel(`order-${id}`));
+  const heard = [];
+  clients.subscriber.on('message', (channel, text) => heard.push(JSON.parse(text)));
+  const point = { lat: 1e-7, lng: -80.123456789 };
+  const [result] = await recordLocation(redis, [{ id, ...point }], T0);
+  assert.deepEqual(result, { speedKmh: null, cameOnline: true });
+  const [{ speedKmh }] = await recordLocation(redis, [{ id, ...point, lat: 0.0001 }], T0 + SECOND);
+  for (let i = 0; heard.length < 2 && i < 100; i++) await new Promise((done) => setTimeout(done, 10));
+  assert.deepEqual(heard.map((m) => m.rider), [{ id, ...point, speedKmh: null }, { id, ...point, lat: 0.0001, speedKmh }]);
   assert.ok(await redis.ttl(keys.riderLocation(id)) > 3500);
   await redis.del(keys.riderOrders(id));
 });

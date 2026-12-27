@@ -126,9 +126,6 @@ test('a ping reaches every order the rider carries, asks Postgres nothing', asyn
   await w.ping(12.976);
   for (const s of streams) await next(s, (e) => e.type === 'location', 'location');
   assert.equal(query.mock.callCount(), 0);
-  await w.redis.commands.del(keys.orderLive(streams[0].events[0].order_id)); // Redis lost the copy
-  await w.ping(12.977);
-  await next(streams[0], (e) => e.rider.lat === 12.977, 'location after the copy was lost');
   streams.forEach((s) => s.close());
 });
 
@@ -177,7 +174,8 @@ test('tick sends a heartbeat, an eta only when quiet, and a status whose message
   await w.db.query("UPDATE orders SET status = 'PICKED_UP', picked_up_at = now() WHERE id = $1", [id]);
   await w.gateway.tick();
   assert.equal((await next(s, (e) => e.status === 'PICKED_UP', 'the lost status')).type, 'status');
-  assert.equal(JSON.parse(await w.redis.commands.hget(keys.orderLive(id), 'order')).status, 'PICKED_UP');
+  await w.ping(12.987);
+  assert.equal((await next(s, (e) => e.rider.lat === 12.987, 'location after the lost status')).status, 'PICKED_UP');
   s.close();
 });
 
@@ -222,7 +220,8 @@ test('Redis down: the snapshot still arrives, and closing the app ends open stre
 // ---- the gateway alone, with a response that can be slow
 
 const base = { id: randomUUID(), rider_id: 'r', prep_minutes: 15, accepted_at: 0, pickup_lat: 0, pickup_lng: 0, drop_lat: 0.01, drop_lng: 0 };
-const at = (status, lat) => toMessage('location', { ...base, status }, { lat, lng: 0, speedKmh: 20 });
+const row = (status) => ({ ...base, status });
+const at = (status, lat) => toMessage('status', row(status), { lat, lng: 0, speedKmh: 20 });
 function slowViewer() {
   const subscriber = Object.assign(new EventEmitter(), { subscribe: async () => {}, unsubscribe: async () => {} });
   const gateway = createGateway({ redis: { subscriber } });
@@ -237,14 +236,16 @@ test('a change between subscribing and the snapshot is held, then sent after it'
   const { gateway, res, viewer, publish } = slowViewer();
   publish(at('PICKED_UP', 1));
   assert.equal(res.sent.length, 0);
-  gateway.open(viewer, at('READY', 0));
+  gateway.open(viewer, at('READY', 0), row('READY'));
   assert.deepEqual(res.sent.map((f) => JSON.parse(f.split('\ndata: ')[1]).status), ['READY', 'PICKED_UP']);
+  publish({ type: 'location', rider: { id: 'r', lat: 2, lng: 0, speedKmh: null } }); // the older row must not win
+  assert.deepEqual([res.sent.length, JSON.parse(res.sent[2].split('\ndata: ')[1]).status], [3, 'PICKED_UP']);
   gateway.close();
 });
 
 test('a slow viewer gets only the newest message after the drain, and the end at once', () => {
   const { gateway, res, viewer, publish, lats } = slowViewer();
-  gateway.open(viewer, at('PICKED_UP', 0));
+  gateway.open(viewer, at('PICKED_UP', 0), row('PICKED_UP'));
   res.full = true;
   for (const lat of [1, 2, 3, 4]) publish(at('PICKED_UP', lat));
   assert.deepEqual(lats(), [0, 1]);
