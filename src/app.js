@@ -6,6 +6,7 @@ import { useJwt } from './modules/auth/guards.js';
 import { authRoutes } from './modules/auth/routes.js';
 import { evalRoutes } from './modules/eval/routes.js';
 import { orderRoutes } from './modules/orders/routes.js';
+import { locationRoutes } from './modules/riders/locationRoutes.js';
 import { riderRoutes } from './modules/riders/routes.js';
 
 const QUIET = new Set(['/healthz', '/api/riders/:id/location']);
@@ -90,5 +91,6 @@ export async function buildApp(deps) {
   evalRoutes(app, deps);
   orderRoutes(app, deps);
   riderRoutes(app, deps);
+  locationRoutes(app, deps);
   return app;
 }
