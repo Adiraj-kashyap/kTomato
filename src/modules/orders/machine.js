@@ -1,0 +1,28 @@
+const paid = order => order.payment_status === 'PAID' ? null : 'PAYMENT_REQUIRED';
+const hasRider = order => order.rider_id ? null : 'NO_RIDER';
+const always = () => null;
+
+const TRANSITIONS = Object.freeze([
+  { from: 'PLACED', to: 'ACCEPTED', roles: ['restaurant'], guard: paid },
+  // Harmless repeat: payment may have accepted the order first. When check() returns null and
+  // order.status === to, the caller must return the order as it is: no update, no event.
+  { from: 'ACCEPTED', to: 'ACCEPTED', roles: ['restaurant'], guard: always },
+  { from: 'ACCEPTED', to: 'READY', roles: ['restaurant'], guard: always },
+  { from: 'READY', to: 'PICKED_UP', roles: ['rider'], guard: hasRider },
+  { from: 'PICKED_UP', to: 'DELIVERED', roles: ['rider'], guard: always },
+  { from: 'PLACED', to: 'CANCELLED', roles: ['customer', 'restaurant'], guard: always },
+  { from: 'ACCEPTED', to: 'CANCELLED', roles: ['customer', 'restaurant'], guard: always },
+  { from: 'READY', to: 'CANCELLED', roles: ['restaurant'], guard: always },
+].map(Object.freeze));
+
+const OWNER_COLUMN = { customer: 'customer_id', restaurant: 'restaurant_id', rider: 'rider_id' };
+
+export function check(order, to, actor) {
+  const admin = actor.role === 'admin';
+  // Ownership comes first, so a stranger cannot learn the order's state from the error code.
+  if (!admin && (!actor.id || order[OWNER_COLUMN[actor.role]] !== actor.id)) return 'FORBIDDEN';
+  const move = TRANSITIONS.find(t => t.from === order.status && t.to === to);
+  if (!move) return 'ILLEGAL_TRANSITION';
+  if (!admin && !move.roles.includes(actor.role)) return 'FORBIDDEN';
+  return move.guard(order);
+}
