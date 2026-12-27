@@ -100,7 +100,8 @@ test('speed is smoothed, clamped, and ignores jumps', async (t) => {
   about(await ride(30), 23); // 0.7 * 20 + 0.3 * 30
   about(await ride(500), 23);
   about(Number(await redis.hget(keys.riderLocation(id), 'lng')), point.lng); // the position still moved
-  assert.ok(await ride(20, 0) >= 5); // two pings in one millisecond
+  about(await ride(0, 0), 23); // two pings in one millisecond
+  about(await ride(20, -1), 23); // the server clock was corrected
   for (let i = 0; i < 10; i++) await ride(0);
   about(await ride(0), 5);
   for (let i = 0; i < 20; i++) await ride(90);

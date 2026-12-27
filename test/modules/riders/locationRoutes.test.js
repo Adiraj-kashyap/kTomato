@@ -50,6 +50,7 @@ test('only the rider may move the rider', async (t) => {
   assert.equal((await ping(app, rider, here, null)).statusCode, 401);
   assert.equal((await ping(app, rider, here, other.token)).statusCode, 403);
   assert.equal((await ping(app, rider, here, customer.token)).statusCode, 403);
+  assert.equal((await ping(app, customer, here)).statusCode, 403); // the right id, the wrong role
 });
 
 test('500 pings at once all succeed', async (t) => {
