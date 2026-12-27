@@ -4,22 +4,21 @@ import { keys } from '../../redis.js';
 import { findNear, positionsOf } from '../riders/location.js';
 import { noteOffer } from '../riders/offerHint.js';
 import { publishOrder } from '../tracking/publisher.js';
-import { BATCH_PICKUP_M } from './scoring.js';
+import { LAST_ATTEMPT, RETRY_MS } from './queue.js';
 import { acceptOffer, closeOffer, findOffer, findWaiting, offerOrder, waitingNear } from './repo.js';
+import { BATCH_PICKUP_M, SURGE_BATCH_PICKUP_M } from './scoring.js';
+import { isSurging } from './surge.js';
 
 // The wide ring is asked only when the near one has nobody free. The limits are high, because full riders are dropped later, in SQL.
 const RINGS = [{ km: 3, limit: 200 }, { km: 8, limit: 1000 }];
 const WIDEST_KM = RINGS.at(-1).km;
 const MAX_BUSY = 10;
-// The retries last longer than the sweeper's idle pause of 30 s. After that the sweeper repeats them.
-const RETRY_MS = [1000, 2000, 4000, 5000, 5000, 5000, 5000, 5000];
-export const LAST_ATTEMPT = RETRY_MS.length;
 
 // Several jobs may want the same riders. Each BUSY means others filled them, so look again at who is left.
-async function tryRing({ db, config }, orderId, near) {
+async function tryRing({ db, config }, orderId, near, batchPickupM) {
   let result = { outcome: 'FULL' };
   for (let i = 0; i < MAX_BUSY && near.length; i++) {
-    result = await offerOrder(db, orderId, near, { ttlSeconds: config.offerTtlSeconds, batchPickupM: config.batching ? BATCH_PICKUP_M : 0 });
+    result = await offerOrder(db, orderId, near, { ttlSeconds: config.offerTtlSeconds, batchPickupM });
     if (result.outcome !== 'BUSY') break;
   }
   return result;
@@ -30,8 +29,11 @@ export async function dispatchOrder(deps, { orderId, attempt = 0 }) {
   const { db, redis, queue, config } = deps;
   const pickup = await findWaiting(db, orderId);
   if (!pickup) return;
-  for (const { km, limit } of RINGS) {
-    const { outcome, offer } = await tryRing(deps, orderId, await findNear(redis.commands, pickup, km, limit));
+  const surging = config.surge && await isSurging(redis.commands, pickup.restaurant_id);
+  const batchPickupM = config.batching ? (surging ? SURGE_BATCH_PICKUP_M : BATCH_PICKUP_M) : 0;
+  // In a surge the near riders are mostly full, so the first search is already the wide one.
+  for (const { km, limit } of surging ? RINGS.slice(-1) : RINGS) {
+    const { outcome, offer } = await tryRing(deps, orderId, await findNear(redis.commands, pickup, km, limit), batchPickupM);
     if (outcome === 'CLOSED') return;
     if (outcome === 'OFFERED') noteOffer(db, offer.rider_id);
     if (outcome === 'OFFERED') return queue.expireLater(offer, config.offerTtlSeconds);

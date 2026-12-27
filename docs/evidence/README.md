@@ -74,3 +74,6 @@ One row when a feature or a tech choice is added, replaced or switched off. Newe
 | 27 Dec 2026 | M08 | A ping is one Redis script that also publishes. The process with the stream builds the message | three Redis trips and a copy of each order in Redis | Whole app 1.61 to 1.44 ms CPU per request, F03 |
 | 27 Dec 2026 | M08 | Idle connections stay open for 120 s | 72 s | Longer than the 75 s of Render's proxy. Safety, not speed, F04 |
 | 27 Dec 2026 | M08 | Orders and payments unchanged | timers instead of delayed jobs were tried | 16% less per order, but no gain in the whole app, F02 |
+| 27 Dec 2026 | M10 | Rate limits per user in Redis | no limits | Abuse protection. Costs one Redis trip per request. CPU cost not measured yet, planned as F07 |
+| 27 Dec 2026 | M10 | A shared trip that saves 20% comes before the nearest rider | distance only | Less distance for two orders the same way. Effect on real routes not measured |
+| 27 Dec 2026 | M10 | Surge: 8 km search at once and pickups 1 km apart above 1.5 waiting orders per free slot | the same search always | Orders pile up when near riders are full. Effect not measured |

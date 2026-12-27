@@ -5,7 +5,7 @@ const schema = {
   tags: ['Ops'],
   security: [{ bearer: [] }],
   summary: 'Counters and dispatch times. Admin only',
-  description: '`dispatch` is the time from READY to the first offer, over the newest 20,000 order events. `online_riders` and `queue` are null while Redis is down. `server.cpu_s` is the CPU time used since the start.',
+  description: '`dispatch` is the time from READY to the first offer, over the newest 20,000 order events. `surge` compares waiting orders with free rider slots within 3 km of a restaurant, every 10 s, only where orders wait. `ratio` is null when no slot is free. `online_riders`, `queue` and `surge` are null while Redis is down. `server.cpu_s` is the CPU time used since the start.',
 };
 
 const delaysSchema = {

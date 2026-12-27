@@ -1,10 +1,11 @@
+import { startLoop } from '../../lib/loop.js';
+import { LAST_ATTEMPT } from './queue.js';
 import { hasOpenOffers, lostOrders, overdueOffers } from './repo.js';
-import { LAST_ATTEMPT } from './service.js';
 
 const BUSY_MS = 5000;
 const IDLE_MS = 30_000;
 const LIMIT = 100;
-const BEHIND_FRESH = 1; // BullMQ runs jobs without a priority first. Orders nobody can serve must not delay a new one.
+const BEHIND_FRESH = 2; // BullMQ runs jobs without a priority first, then the lowest number. Surge uses 1. Orders nobody can serve must not delay a new one.
 
 // Finds work whose job was lost, for example in a crash between commit and enqueue. Returns true while work is open.
 export async function sweep({ db, queue }) {
@@ -15,16 +16,4 @@ export async function sweep({ db, queue }) {
   return open || waiting.length > 0;
 }
 
-export function startSweeper(deps) {
-  let timer;
-  let stopped = false;
-  const run = async () => {
-    const open = await sweep(deps).catch((err) => {
-      console.error('sweeper:', err.code || err.message);
-      return true;
-    });
-    if (!stopped) timer = setTimeout(run, open ? BUSY_MS : IDLE_MS);
-  };
-  run();
-  return () => { stopped = true; clearTimeout(timer); };
-}
+export const startSweeper = (deps) => startLoop('sweeper', async () => (await sweep(deps) ? BUSY_MS : IDLE_MS), BUSY_MS);

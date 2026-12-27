@@ -12,7 +12,7 @@ export const useRateLimit = (app, { redis: { commands } }) => app.register(rateL
   nameSpace: 'limit:',
   max: LIMITS.other,
   timeWindow: 60_000,
-  hook: 'preHandler', // the default runs before the token is read and would only know the IP, which all judges share
+  hook: 'preHandler', // the user is known by now. The IP would not do, because all judges share one
   keyGenerator: (req) => req.user?.sub,
   // No user: health, login, webhook and test hook. Without Redis everyone passes, and nobody waits for a timeout.
   allowList: (req) => !req.user || commands.status !== 'ready',

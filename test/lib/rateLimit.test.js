@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
+import { setTimeout } from 'node:timers/promises';
 import { LIMITS } from '../../src/lib/rateLimit.js';
+import { signToken } from '../../src/modules/auth/guards.js';
 import { bearer, createActors, openApp, testApp } from '../helpers.js';
 
 const ping = (app, rider) => app.inject({
@@ -27,13 +30,17 @@ test('requests without a user are not limited', async (t) => {
   assert.ok(answers.every((res) => res.statusCode === 200 && !res.headers['x-ratelimit-limit']));
 });
 
-test('with Redis down everyone passes at once', async (t) => {
-  const { app, redis } = await testApp(t);
-  const { riders: [rider] } = await createActors(app, { riders: 1 });
-  redis.commands.disconnect();
+test('with Redis down everyone passes, and nobody waits for it', async (t) => {
+  const { app } = await testApp(t, { redisUrl: 'redis://127.0.0.1:1' });
+  const id = randomUUID();
+  const headers = bearer(signToken(app, { id, role: 'rider' }));
+  const poll = () => app.inject({ url: `/api/riders/${id}/offers`, headers });
+  await poll(); // fills the caches
+  await setTimeout(1000); // by now the pause between two connection attempts is long
   const started = performance.now();
-  const answers = await Promise.all(Array.from({ length: LIMITS.other + 5 }, () =>
-    app.inject({ url: `/api/riders/${rider.id}/offers`, headers: bearer(rider.token) })));
+  const answers = [];
+  for (let i = 0; i < 5; i++) answers.push(await poll());
+  const ms = performance.now() - started;
   assert.ok(answers.every((res) => res.statusCode === 200));
-  assert.ok(performance.now() - started < 2000);
+  assert.ok(ms < 150, `${ms} ms`);
 });

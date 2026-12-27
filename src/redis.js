@@ -5,6 +5,7 @@ export const keys = {
   seen: 'riders:seen',
   riderLocation: (id) => `rider:${id}:loc`,
   riderOrders: (id) => `rider:${id}:orders`,
+  surge: 'surge:areas',
   orderChannel: (id) => `ch:order:${id}`,
 };
 

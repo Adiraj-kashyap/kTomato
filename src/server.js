@@ -3,6 +3,7 @@ import { loadConfig } from './config.js';
 import { createDb } from './db/pool.js';
 import { createDispatchQueue } from './modules/dispatch/queue.js';
 import { startSweeper } from './modules/dispatch/sweeper.js';
+import { startSurge } from './modules/dispatch/surge.js';
 import { startWorker } from './modules/dispatch/worker.js';
 import { createRedis } from './redis.js';
 
@@ -14,6 +15,7 @@ const deps = { config, db, redis, queue };
 const app = await buildApp(deps);
 const worker = startWorker(deps);
 const stopSweeper = startSweeper(deps);
+const stopSurge = config.surge ? startSurge(deps) : () => {};
 
 let closing = false;
 async function shutdown(signal) {
@@ -22,6 +24,7 @@ async function shutdown(signal) {
   app.log.info(`${signal}: closing`);
   setTimeout(() => process.exit(1), 9000).unref(); // the host kills us soon after this
   stopSweeper();
+  stopSurge();
   await app.close();
   await worker.close(); // waits for running jobs
   await queue.close();

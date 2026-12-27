@@ -2,6 +2,7 @@ import { distanceM } from '../../lib/geo.js';
 import { HANDOVER, travel } from '../tracking/eta.js';
 
 export const BATCH_PICKUP_M = 500;
+export const SURGE_BATCH_PICKUP_M = 1000;
 const MIN_SAVING = 0.2;
 const MAX_DELAY_S = 6 * 60;
 

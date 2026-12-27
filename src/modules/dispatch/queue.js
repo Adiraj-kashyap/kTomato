@@ -1,6 +1,9 @@
 import { Queue } from 'bullmq';
 
 export const QUEUE = 'dispatch';
+// The retries last longer than the sweeper's idle pause of 30 s. After that the sweeper repeats them.
+export const RETRY_MS = [1000, 2000, 4000, 5000, 5000, 5000, 5000, 5000];
+export const LAST_ATTEMPT = RETRY_MS.length;
 const ADD_TIMEOUT_MS = 2000;
 const EXPIRY_MARGIN_MS = 50;
 

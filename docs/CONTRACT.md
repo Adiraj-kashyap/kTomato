@@ -18,7 +18,7 @@ JSON everywhere. Auth: `Authorization: Bearer <JWT>`. Token payload: `{ sub, rol
 | 404 | does not exist | NOT_FOUND, ORDER_NOT_FOUND, OFFER_NOT_FOUND, RESTAURANT_NOT_FOUND |
 | 409 | the state does not allow it | ILLEGAL_TRANSITION, PAYMENT_REQUIRED, NO_RIDER, OFFER_EXPIRED, OFFER_NOT_OPEN, IDEMPOTENCY_KEY_REUSED, EVENT_ID_REUSED, EMAIL_TAKEN |
 | 422 | valid shape, wrong meaning | AMOUNT_MISMATCH |
-| 429 | rate limited, with `Retry-After` | RATE_LIMITED |
+| 429 | rate limited per user and minute, with `Retry-After`: support 20, new orders 60, locations 120, all other calls together 600 | RATE_LIMITED |
 | 500 | our bug. Generic message, details only in logs | INTERNAL |
 
 ## Order JSON
@@ -89,7 +89,7 @@ Order of checks: header shape, signature over the raw bytes in constant time, `|
 
 ### Riders
 - `POST /api/riders/:id/location` **brief** `{ lat, lng, ts? }` 200 `{ "ok": true }`. Aliases `latitude`, `longitude`.
-- `GET /api/riders/:id/offers` **brief** 200 `{ "offers": [{ "offer_id", "order_id", "expires_at", "distance_m", "pickup" }] }`. Open and unexpired only.
+- `GET /api/riders/:id/offers` **brief** 200 `{ "offers": [{ "offer_id", "order_id", "expires_at", "distance_m", "pickup", "batch" }] }`. Open and unexpired only. `batch` is null, or `{ with_order_id, saved_m }` when the order can share a trip with one the rider already holds.
 - `POST /api/riders/:id/offers/:offerId/accept` **brief** 200 `{ offer_id, order_id, status: "ACCEPTED" }`. Late: 409 OFFER_EXPIRED. Withdrawn or already accepted: 409 OFFER_NOT_OPEN.
 - `POST /api/riders/:id/offers/:offerId/decline` 200. The next rider is offered at once.
 
@@ -110,4 +110,4 @@ data: {"type":"location","order_id":"...","status":"PICKED_UP","rider":{"id":"..
 
 ### Ops, admin only
 - `GET /api/ops/delays` `{ counts: { NO_RIDER_AVAILABLE: 3 }, orders: [{ order_id, status, delay_reason, late_by_seconds, evidence }] }`.
-- `GET /api/ops/metrics` counters and latencies.
+- `GET /api/ops/metrics` counters and latencies. `surge: [{ restaurant_id, waiting, free_slots, ratio, surging }]` for restaurants with waiting orders.

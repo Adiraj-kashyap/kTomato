@@ -58,13 +58,15 @@ web/                   M11 only
 | `rider:{id}:loc` | hash | lat, lng, ts, client_ts, speed. Expires after 1 hour |
 | `rider:{id}:orders` | set | order ids being carried, so a ping knows whom to notify |
 | `order:{id}:live` | hash | stage, and the parts of an assigned order that a ping needs. Expires after 1 hour, rebuilt from Postgres |
+| `surge:areas` | hash | restaurant id to waiting orders, free slots, ratio. Rewritten every 10 s, expires after 30 s |
+| `limit:...` | counter | requests of one user in the current minute |
 | `ch:order:{id}` | channel | updates for one order |
 
 ## Dispatch, start to finish
 
 1. Restaurant sets READY. The request commits, then adds job `dispatch-<orderId>`. BullMQ refuses a colon in a custom job id, so use a dash.
-2. The worker asks Redis for riders within 3 km, then 8 km, sorted by distance, and drops those not seen in 60 s.
-3. In one transaction it locks the order, ranks the riders, reserves one unit of load on the first that has room, and inserts the offer. See `dispatch.sql` A.
+2. The worker asks Redis for riders within 3 km, then 8 km, sorted by distance, and drops those not seen in 60 s. In a surge it asks for 8 km at once.
+3. In one transaction it locks the order, ranks the riders (a good shared trip first, then distance), reserves one unit of load on the first that has room, and inserts the offer. See `dispatch.sql` A.
 4. It adds a delayed job for the offer's expiry.
 5. Accept: transaction B. Expiry: transaction C, then dispatch again. The rider who ignored it is ranked last for this order.
 6. Nobody free: try again after 1 s, then 2 s, 4 s, at most 5 s. Any event that frees a rider (delivered, declined, cancelled, came online) also dispatches the oldest waiting orders immediately.

@@ -16,7 +16,7 @@ const HELD = `CASE WHEN r.load = 1 THEN (
   FROM orders h WHERE h.rider_id = r.id AND h.status = 'READY' LIMIT 1) END`;
 
 export async function findWaiting(client, orderId) {
-  const [order] = await client.query(`SELECT o.pickup_lat AS lat, o.pickup_lng AS lng FROM orders o WHERE o.id = $1 AND ${WAITING}`, [orderId]);
+  const [order] = await client.query(`SELECT o.restaurant_id, o.pickup_lat AS lat, o.pickup_lng AS lng FROM orders o WHERE o.id = $1 AND ${WAITING}`, [orderId]);
   return order;
 }
 
@@ -29,6 +29,21 @@ export async function waitingNear(client, { lat, lng }, km, limit) {
     WHERE ${WAITING} AND o.pickup_lat BETWEEN $1 AND $2 AND o.pickup_lng BETWEEN $3 AND $4
     ORDER BY o.ready_at LIMIT $5`, [lat - north, lat + north, lng - east, lng + east, limit]);
   return rows.map((row) => row.id);
+}
+
+export const waitingByRestaurant = (client, limit) => client.query(`
+  SELECT o.restaurant_id, u.lat, u.lng, count(*)::int AS waiting FROM orders o JOIN users u ON u.id = o.restaurant_id
+  WHERE ${WAITING} GROUP BY o.restaurant_id, u.lat, u.lng ORDER BY waiting DESC LIMIT $1`, [limit]);
+
+export async function oldestWaiting(client, restaurantIds, limit) {
+  const rows = await client.query(`SELECT o.id FROM orders o WHERE ${WAITING} AND o.restaurant_id = ANY($1::uuid[]) ORDER BY o.ready_at LIMIT $2`, [restaurantIds, limit]);
+  return rows.map((row) => row.id);
+}
+
+// Rider id -> room for more orders. Full riders are left out.
+export async function freeSlots(client, riderIds) {
+  const rows = await client.query('SELECT id, capacity - load AS free FROM riders WHERE id = ANY($1::uuid[]) AND load < capacity', [riderIds]);
+  return new Map(rows.map((row) => [row.id, row.free]));
 }
 
 async function reserveFirst(client, ranked) {
