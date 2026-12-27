@@ -81,6 +81,7 @@ export async function buildApp(deps) {
     logController: new LogController({ disableRequestLogging: true }), // logRequests writes one line instead of two
     // Defaults would drop unknown fields and turn "5" into 5 without telling the client.
     ajv: { customOptions: { removeAdditional: false, coerceTypes: false } },
+    keepAliveTimeout: 120_000, // Render's proxy reuses a connection for up to 75 s. If we close it first, a request can fail with 502
     frameworkErrors: sendError,
   });
   app.setErrorHandler(sendError);

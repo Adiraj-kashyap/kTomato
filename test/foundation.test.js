@@ -49,6 +49,11 @@ test('system routes answer', async (t) => {
   assert.ok((await app.inject('/docs/json')).json().components.securitySchemes.bearer);
 });
 
+test('an idle connection stays open longer than the proxy in front of us keeps it', async (t) => {
+  const { app } = await testApp(t);
+  assert.ok(app.server.keepAliveTimeout > 75_000);
+});
+
 test('readyz is 503 when Postgres and Redis are down', async (t) => {
   t.mock.method(console, 'error', () => {});
   const { app } = await openApp(t, { databaseUrl: 'postgres://x@127.0.0.1:1/x', redisUrl: 'redis://127.0.0.1:1' });
