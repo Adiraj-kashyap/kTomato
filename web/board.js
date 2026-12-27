@@ -64,3 +64,7 @@ export function threads(state, now) {
 }
 
 export const onMap = people => [...people.values()].filter(placed);
+
+// A forgotten tab must not load the server: a rush lasts 5 minutes, or 30 s once the tab is hidden.
+export const rushOver = ({ startedAt, hiddenAt }, now) =>
+  now - startedAt > 300_000 || (hiddenAt > 0 && now - hiddenAt > 30_000);
