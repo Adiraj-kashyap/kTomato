@@ -10,4 +10,6 @@ The server used 3 to 14% of a core. All 300 orders were delivered, with no faile
 
 `probe.js` prints a second only when something is slow, or every 15 s. So the file has no share of all seconds.
 
+**With a steady line (21:00 IST, `run-2.txt`)** the same load passed: 300 of 300 orders, the slowest p95 was 368 ms, and the server used 10 to 13% of a core.
+
 **What this does not show:** whether our own load makes the line slow, and how the app does from another network. Without the load, 25 pings to 1.1.1.1 took 66 to 136 ms.

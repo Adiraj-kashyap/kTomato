@@ -44,9 +44,10 @@
       "finished": "27 Dec, 17:18"
     },
     "M08": {
-      "status": "active",
+      "status": "done",
       "started": "27 Dec, 17:23",
-      "note": "All free- tabs merged. CPU per request from 2.06 to about 1.44 ms on a quiet laptop"
+      "note": "All free- tabs merged. CPU per request from 2.06 to about 1.44 ms on a quiet laptop",
+      "finished": "27 Dec, 21:03"
     },
     "M09": {
       "status": "done",

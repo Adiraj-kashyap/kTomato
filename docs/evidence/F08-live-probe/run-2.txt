@@ -1,0 +1,44 @@
+  0 live 163 other 231
+  0 CPU  uptime 836 {"CANCELLED":6,"DELIVERED":1013,"ACCEPTED":3,"PLACED":32,"PICKED_UP":1,"READY":22} {"waiting":0,"prioritized":0,"active":0,"delayed":12}
+ 10 CPU 7.4% uptime 846 {"CANCELLED":6,"DELIVERED":1014,"ACCEPTED":3,"PLACED":35,"PICKED_UP":4,"READY":31} {"waiting":0,"prioritized":0,"active":0,"delayed":24}
+ 15 live 154 other 94
+ 20 CPU 13.3% uptime 856 {"CANCELLED":6,"DELIVERED":1034,"ACCEPTED":3,"PLACED":33,"PICKED_UP":11,"READY":30} {"waiting":0,"prioritized":0,"active":1,"delayed":44}
+ 30 live 156 other 80
+ 30 CPU 13.0% uptime 866 {"CANCELLED":6,"DELIVERED":1057,"ACCEPTED":3,"PLACED":33,"PICKED_UP":13,"READY":30} {"waiting":0,"prioritized":0,"active":0,"delayed":69}
+ 40 CPU 12.3% uptime 876 {"CANCELLED":6,"DELIVERED":1086,"ACCEPTED":3,"PLACED":34,"PICKED_UP":10,"READY":28} {"waiting":0,"prioritized":0,"active":0,"delayed":82}
+ 45 live 157 other 84
+ 50 CPU 12.3% uptime 886 {"CANCELLED":6,"DELIVERED":1109,"ACCEPTED":3,"PLACED":34,"PICKED_UP":10,"READY":31} {"waiting":0,"prioritized":0,"active":0,"delayed":81}
+ 61 live 146 other 69
+ 61 CPU 13.0% uptime 896 {"CANCELLED":6,"DELIVERED":1135,"ACCEPTED":3,"PLACED":34,"PICKED_UP":11,"READY":29} {"waiting":0,"prioritized":0,"active":0,"delayed":81}
+ 71 CPU 12.6% uptime 906 {"CANCELLED":6,"DELIVERED":1159,"ACCEPTED":2,"PLACED":34,"PICKED_UP":12,"READY":30} {"waiting":0,"prioritized":0,"active":0,"delayed":83}
+ 76 live 463 other 91
+ 81 CPU 12.2% uptime 916 {"CANCELLED":6,"DELIVERED":1183,"ACCEPTED":3,"PLACED":33,"PICKED_UP":14,"READY":29} {"waiting":0,"prioritized":0,"active":0,"delayed":79}
+ 91 live 283 other 63
+ 91 CPU 11.7% uptime 927 {"CANCELLED":6,"DELIVERED":1210,"ACCEPTED":3,"PLACED":33,"PICKED_UP":11,"READY":30} {"waiting":0,"prioritized":0,"active":0,"delayed":76}
+101 CPU 11.3% uptime 937 {"CANCELLED":6,"DELIVERED":1236,"ACCEPTED":3,"PLACED":33,"PICKED_UP":10,"READY":31} {"waiting":0,"prioritized":0,"active":0,"delayed":76}
+106 live 145 other 73
+111 CPU 12.3% uptime 947 {"CANCELLED":6,"DELIVERED":1259,"ACCEPTED":3,"PLACED":33,"PICKED_UP":12,"READY":31} {"waiting":0,"prioritized":0,"active":0,"delayed":75}
+121 live 178 other 81
+121 CPU 11.9% uptime 957 {"CANCELLED":6,"DELIVERED":1287,"ACCEPTED":3,"PLACED":34,"PICKED_UP":10,"READY":30} {"waiting":0,"prioritized":0,"active":0,"delayed":76}
+131 CPU 10.4% uptime 967 {"CANCELLED":6,"DELIVERED":1310,"ACCEPTED":2,"PLACED":33,"PICKED_UP":5,"READY":22} {"waiting":0,"prioritized":0,"active":0,"delayed":60}
+136 live 175 other 96
+141 CPU 2.9% uptime 977 {"CANCELLED":6,"DELIVERED":1314,"ACCEPTED":2,"PLACED":33,"PICKED_UP":1,"READY":22} {"waiting":0,"prioritized":0,"active":1,"delayed":34}
+152 live 137 other 58
+152 CPU 1.9% uptime 987 {"CANCELLED":6,"DELIVERED":1314,"ACCEPTED":2,"PLACED":33,"PICKED_UP":1,"READY":22} {"waiting":0,"prioritized":0,"active":0,"delayed":9}
+162 CPU 1.5% uptime 997 {"CANCELLED":6,"DELIVERED":1314,"ACCEPTED":2,"PLACED":33,"PICKED_UP":1,"READY":22} {"waiting":0,"prioritized":0,"active":0,"delayed":0}
+167 live 174 other 89
+172 CPU 1.1% uptime 1007 {"CANCELLED":6,"DELIVERED":1314,"ACCEPTED":2,"PLACED":33,"PICKED_UP":1,"READY":22} {"waiting":0,"prioritized":0,"active":0,"delayed":0}
+182 live 162 other 79
+182 CPU 1.3% uptime 1018 {"CANCELLED":6,"DELIVERED":1314,"ACCEPTED":2,"PLACED":33,"PICKED_UP":1,"READY":22} {"waiting":0,"prioritized":0,"active":0,"delayed":0}
+192 CPU 0.6% uptime 1028 {"CANCELLED":6,"DELIVERED":1314,"ACCEPTED":2,"PLACED":33,"PICKED_UP":1,"READY":22} {"waiting":0,"prioritized":0,"active":0,"delayed":0}
+197 live 165 other 73
+202 CPU 0.4% uptime 1038 {"CANCELLED":6,"DELIVERED":1314,"ACCEPTED":2,"PLACED":33,"PICKED_UP":1,"READY":22} {"waiting":0,"prioritized":0,"active":0,"delayed":0}
+212 live 164 other 85
+212 CPU 0.4% uptime 1048 {"CANCELLED":6,"DELIVERED":1314,"ACCEPTED":2,"PLACED":33,"PICKED_UP":1,"READY":22} {"waiting":0,"prioritized":0,"active":0,"delayed":0}
+222 CPU 0.5% uptime 1058 {"CANCELLED":6,"DELIVERED":1314,"ACCEPTED":2,"PLACED":33,"PICKED_UP":1,"READY":22} {"waiting":0,"prioritized":0,"active":0,"delayed":0}
+227 live 173 other 92
+232 CPU 0.4% uptime 1068 {"CANCELLED":6,"DELIVERED":1314,"ACCEPTED":2,"PLACED":33,"PICKED_UP":1,"READY":22} {"waiting":0,"prioritized":0,"active":0,"delayed":0}
+242 live 151 other 86
+242 CPU 0.5% uptime 1078 {"CANCELLED":6,"DELIVERED":1314,"ACCEPTED":2,"PLACED":33,"PICKED_UP":1,"READY":22} {"waiting":0,"prioritized":0,"active":0,"delayed":0}
+253 CPU 0.4% uptime 1088 {"CANCELLED":6,"DELIVERED":1314,"ACCEPTED":2,"PLACED":33,"PICKED_UP":1,"READY":22} {"waiting":0,"prioritized":0,"active":0,"delayed":0}
+258 live 167 other 75
