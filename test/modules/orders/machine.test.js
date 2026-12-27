@@ -23,7 +23,8 @@ for (const from of STATES) for (const to of STATES) {
     const roles = LEGAL[`${from}>${to}`];
     assert.equal(check(order(from), to, { id: 'a', role: 'admin' }), roles ? null : 'ILLEGAL_TRANSITION');
     for (const [role, id] of Object.entries(ACTORS)) {
-      const expected = !roles ? 'ILLEGAL_TRANSITION' : roles.includes(role) ? null : 'FORBIDDEN';
+      const tooLate = from === 'READY' && to === 'CANCELLED' && role === 'customer';
+      const expected = !roles || tooLate ? 'ILLEGAL_TRANSITION' : roles.includes(role) ? null : 'FORBIDDEN';
       assert.equal(check(order(from), to, { id, role }), expected, role);
       assert.equal(check(order(from), to, { id: 'stranger', role }), 'FORBIDDEN', `other ${role}`);
     }

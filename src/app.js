@@ -5,10 +5,11 @@ import { AppError, badRequest, notFound } from './lib/errors.js';
 import { useJwt } from './modules/auth/guards.js';
 import { authRoutes } from './modules/auth/routes.js';
 import { evalRoutes } from './modules/eval/routes.js';
+import { orderRoutes } from './modules/orders/routes.js';
 import { riderRoutes } from './modules/riders/routes.js';
 
 const QUIET = new Set(['/healthz', '/api/riders/:id/location']);
-const BAD_TEXT = new Set(['22021', '22P05']); // Postgres cannot store the character U+0000
+const BAD_TEXT = new Set(['22021', '22P05', '22P02']); // Postgres cannot store U+0000, or half of a surrogate pair
 const safeUrl = (url) => url.replace(/([?&]token=)[^&]*/gi, '$1[redacted]');
 
 function toAppError(err) {
@@ -20,7 +21,7 @@ function toAppError(err) {
     }));
     return badRequest('VALIDATION_ERROR', err.message, details);
   }
-  if (BAD_TEXT.has(err.code)) return badRequest('VALIDATION_ERROR', 'Text must not contain the null character');
+  if (BAD_TEXT.has(err.code)) return badRequest('VALIDATION_ERROR', 'The text contains characters that cannot be stored');
   // Fastify's own refusals, such as a body that is too large or not JSON.
   if (err.statusCode >= 400 && err.statusCode < 500) return new AppError(err.statusCode, 'VALIDATION_ERROR', err.code === 'FST_ERR_BAD_URL' ? 'The URL is not valid' : err.message);
   return new AppError(500, 'INTERNAL', 'Something went wrong on our side');
@@ -87,6 +88,7 @@ export async function buildApp(deps) {
   systemRoutes(app, deps);
   authRoutes(app, deps);
   evalRoutes(app, deps);
+  orderRoutes(app, deps);
   riderRoutes(app, deps);
   return app;
 }

@@ -1,0 +1,71 @@
+import { badRequest, conflict, forbidden, notFound, unauthenticated } from '../../lib/errors.js';
+import { hashBody } from './body.js';
+import { check, isParty, ownerColumn } from './machine.js';
+import { priceItems } from './pricing.js';
+import { findByKey, findOrder, findOrderContext, freeRiderSlot, insertOrder, listOrders, lockOrder, moveOrder, releaseOffer } from './repo.js';
+
+const NO_ORDER = () => notFound('ORDER_NOT_FOUND', 'No such order');
+
+const REFUSALS = {
+  FORBIDDEN: () => forbidden('You may not make this change to this order'),
+  PAYMENT_REQUIRED: () => conflict('PAYMENT_REQUIRED', 'The order is not paid yet'),
+  NO_RIDER: () => conflict('NO_RIDER', 'No rider has accepted this order yet'),
+  ILLEGAL_TRANSITION: (from, to) => conflict('ILLEGAL_TRANSITION', `${from} cannot go to ${to}`),
+};
+
+// Runs after commit. M06 enqueues dispatch here and M07 publishes the change.
+async function onStatusChanged(_order) {}
+
+async function buildOrder(db, customerId, body) {
+  const itemRefs = body.items.map((item) => item.menu_item_id?.toLowerCase() ?? item.name);
+  const context = await findOrderContext(db, { restaurantId: body.restaurant_id, customerId, itemRefs });
+  if (!context) throw notFound('RESTAURANT_NOT_FOUND', 'No such restaurant');
+  if (!context.customer_id) throw unauthenticated('UNAUTHENTICATED', 'This account no longer exists');
+  if (context.lat === null || context.lng === null) throw badRequest('VALIDATION_ERROR', 'This restaurant has no location, so it cannot take orders');
+  const { items, total } = priceItems(body.items, context.menu, context.eval_batch !== null);
+  const home = context.customer_lat === null || context.customer_lng === null
+    ? { lat: context.lat, lng: context.lng }
+    : { lat: context.customer_lat, lng: context.customer_lng };
+  const drop = body.drop ?? home;
+  return {
+    customer_id: customerId, restaurant_id: body.restaurant_id, items, total_paise: total, eval_batch: context.eval_batch,
+    pickup_lat: context.lat, pickup_lng: context.lng, drop_lat: drop.lat, drop_lng: drop.lng,
+  };
+}
+
+export async function createOrder({ db }, actor, key, body) {
+  const request_hash = hashBody(body);
+  const order = { ...await buildOrder(db, actor.id, body), idempotency_key: key, request_hash };
+  const created = await insertOrder(db, order, actor.role);
+  if (created) return { order: created, replayed: false };
+  const existing = await findByKey(db, actor.id, key);
+  if (existing.request_hash !== request_hash) throw conflict('IDEMPOTENCY_KEY_REUSED', 'This Idempotency-Key was used with a different body');
+  return { order: existing, replayed: true };
+}
+
+export async function getOrder({ db }, actor, id) {
+  const order = await findOrder(db, id);
+  if (!order) throw NO_ORDER();
+  if (!isParty(order, actor)) throw forbidden('This order belongs to someone else');
+  return order;
+}
+
+export const getOwnOrders = ({ db }, actor, limit) => listOrders(db, ownerColumn(actor.role), actor.id, limit);
+
+export async function transition({ db }, actor, { id, to, reason }) {
+  const { order, changed } = await db.tx(async (client) => {
+    const current = await lockOrder(client, id);
+    if (!current) throw NO_ORDER();
+    const refusal = check(current, to, actor);
+    if (refusal) throw REFUSALS[refusal](current.status, to);
+    const isRepeat = current.status === to;
+    if (!isRepeat) {
+      await moveOrder(client, { id, to, actor, reason });
+      if (current.status === 'READY' && to === 'CANCELLED') await releaseOffer(client, id);
+      if (to === 'DELIVERED') await freeRiderSlot(client, current.rider_id);
+    }
+    return { order: await findOrder(client, id), changed: !isRepeat };
+  });
+  if (changed) await onStatusChanged(order);
+  return order;
+}

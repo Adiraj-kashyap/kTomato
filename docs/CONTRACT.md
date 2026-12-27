@@ -61,12 +61,12 @@ Everyone is placed at random within 1 km of `near`. Riders start online, as if t
 { "restaurant_id": "uuid", "items": [{ "name": "Dosa", "qty": 2, "price": 120 }], "drop": { "lat": 12.99, "lng": 80.24 } }
 ```
 - Aliases: `restaurantId`; item `quantity`; item `menu_item_id` or `item_id` instead of name; `delivery_location`, `delivery`, `dropoff`, `location` for `drop`.
-- Price: a menu item always uses the menu's price. A free-text item with a price is accepted only for restaurants made by the test hook. For real restaurants it is a 400, because a client must not choose its own price. A test-hook item with no price costs 100.
+- Price: a menu item always uses the menu's price. A free-text item with a price is accepted only for restaurants made by the test hook. For real restaurants it is a 400, because a client must not choose its own price. A name that is exactly on the menu, sent without a price, counts as that menu item. A test-hook item with no price costs 100.
 - `drop` missing: use the customer's own location, else the restaurant's.
 - 201 with the order. The same key with the same body returns the same order, 201, with header `Idempotency-Replayed: true`. The same key with another body is 409. Keys are per customer.
 
 `GET /api/orders/:id` **brief**: the customer, the restaurant, the assigned rider or an admin.
-`GET /api/orders`: the caller's own orders, newest first, `limit` up to 50.
+`GET /api/orders` 200 `{ "orders": [Order JSON] }`: the caller's own orders, newest first, `limit` 1 to 50, default 20.
 
 `POST /api/orders/:id/status` **brief** `{ "status": "READY", "reason"?: "" }` returns the order.
 
@@ -79,7 +79,7 @@ Everyone is placed at random within 1 km of `near`. Riders start online, as if t
 | PLACED, ACCEPTED | CANCELLED | customer, restaurant | |
 | READY | CANCELLED | restaurant | withdraws the offer or assignment |
 
-Admin may make any legal transition. Everything else is 409. One exception: ACCEPTED sent to an order that is already ACCEPTED returns 200 and does nothing, because payment accepts the order automatically (DECISIONS.md, D4). Cancelling a paid order sets `payment_status` to REFUND_DUE.
+Admin may make any legal transition. Everything else is 409, also a customer who cancels too late (READY). A role that can never make the move gets 403. One exception: ACCEPTED sent to an order that is already ACCEPTED returns 200 and does nothing, because payment accepts the order automatically (DECISIONS.md, D4). Cancelling a paid order sets `payment_status` to REFUND_DUE.
 
 ### Payments **brief**
 `POST /api/payments/webhook`. `X-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256(secret, "<t>.<raw body>")>`.

@@ -1,7 +1,8 @@
+import { UUID } from '../../lib/schemas.js';
 import { authenticate, requireRole, requireSelf } from '../auth/guards.js';
 import { openOffers } from './repo.js';
 
-const params = { type: 'object', properties: { id: { type: 'string', format: 'uuid' } } };
+const params = { type: 'object', properties: { id: UUID } };
 const security = [{ bearer: [] }];
 
 export function riderRoutes(app, { db }) {

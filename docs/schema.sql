@@ -63,6 +63,8 @@ CREATE TABLE IF NOT EXISTS orders (
 );
 CREATE INDEX IF NOT EXISTS orders_waiting  ON orders (ready_at) WHERE status = 'READY' AND rider_id IS NULL;
 CREATE INDEX IF NOT EXISTS orders_customer ON orders (customer_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS orders_restaurant ON orders (restaurant_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS orders_rider ON orders (rider_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS orders_rider_live ON orders (rider_id) WHERE status IN ('READY','PICKED_UP');
 
 CREATE TABLE IF NOT EXISTS offers (
