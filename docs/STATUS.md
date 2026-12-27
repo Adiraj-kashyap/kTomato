@@ -9,7 +9,7 @@ Written by `node kit/kit.mjs`. Do not edit by hand.
 | M02 | Auth, roles, eval actors | API design and auth 10 | done | 16:20 | 27 Dec, 16:24 |  |
 | M03 | Orders, state machine, idempotency | State machine 15 | done | 17:00 | 27 Dec, 16:32 |  |
 | M04 | Payment webhook | Payment webhook 10 | done | 17:25 | 27 Dec, 16:41 |  |
-| M05 | Rider locations | Location store 10 | todo | 17:50 |  |  |
+| M05 | Rider locations | Location store 10 | done | 17:50 | 27 Dec, 16:44 |  |
 | M06 | Dispatch worker and offers | Dispatch 20 | todo | 18:50 |  |  |
 | M07 | Live tracking and ETA | Realtime and ETA 15 | todo | 19:30 |  |  |
 | M08 | Load proof: races, simulator, live run | protects Dispatch 20, adds G1 and G2 | todo | 20:15 |  |  |

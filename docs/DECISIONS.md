@@ -19,3 +19,5 @@ Append only. Format: what, why, what it costs.
 **D8. A silent rider who already holds an order keeps it.** Going offline stops new offers only. Taking an order away because of a tunnel would do more harm. Ops sees it as RIDER_SILENT.
 
 **D9. Rate limits are per user, never per IP.** All judge traffic comes from one address.
+
+**D10. A ping is one Lua script in Redis, not a plain pipeline.** The speed and the late ping check need the stored ping. A pipeline cannot act on what it reads, so it would need a second trip, and two pings of one rider could overwrite each other. Measured in E02. Cost: about 25 lines of Lua.

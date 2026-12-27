@@ -55,7 +55,7 @@ web/                   M11 only
 |---|---|---|
 | `geo:riders` | GEO | position of every rider seen |
 | `riders:seen` | sorted set | rider id scored by last ping, in ms |
-| `rider:{id}:loc` | hash | lat, lng, ts, speed. Expires after 1 hour |
+| `rider:{id}:loc` | hash | lat, lng, ts, client_ts, speed. Expires after 1 hour |
 | `rider:{id}:orders` | set | order ids being carried, so a ping knows whom to notify |
 | `ch:order:{id}` | channel | updates for one order |
 

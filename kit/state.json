@@ -28,7 +28,9 @@
       "finished": "27 Dec, 16:41"
     },
     "M05": {
-      "status": "todo"
+      "status": "done",
+      "started": "27 Dec, 16:42",
+      "finished": "27 Dec, 16:44"
     },
     "M06": {
       "status": "todo"

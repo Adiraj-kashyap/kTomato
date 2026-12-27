@@ -53,12 +53,14 @@ test('only the rider may move the rider', async (t) => {
   assert.equal((await ping(app, customer, here)).statusCode, 403); // the right id, the wrong role
 });
 
-test('an admin cannot store an id that Postgres cannot read', async (t) => {
-  const { app } = await testApp(t);
+test('an admin cannot store an id that Postgres cannot read, or a second copy of a rider', async (t) => {
+  const { app, redis } = await testApp(t);
   const { riders: [rider] } = await createActors(app, { riders: 1 });
   const admin = app.jwt.sign({ sub: rider.id, role: 'admin' });
   assert.equal((await ping(app, { id: `urn:uuid:${rider.id}` }, here, admin)).statusCode, 400);
-  assert.equal((await ping(app, rider, here, admin)).statusCode, 200);
+  assert.equal((await ping(app, { id: rider.id.toUpperCase() }, { ...here, lat: 13 }, admin)).statusCode, 200);
+  assert.equal(await redis.commands.hget(keys.riderLocation(rider.id), 'lat'), '13');
+  assert.equal(await redis.commands.zscore(keys.seen, rider.id.toUpperCase()), null);
 });
 
 test('500 pings at once all succeed', async (t) => {

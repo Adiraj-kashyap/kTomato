@@ -43,9 +43,9 @@ Each is done in its module, after the feature works. At most 20 minutes each. Sk
 
 | Id | Module | In use | Compared with | Status |
 |---|---|---|---|---|
-| E01-location-write | M05 | Redis pipeline | Postgres upsert | not measured yet |
-| E02-redis-pipeline | M05 | one pipeline | one await per command | not measured yet |
-| E03-nearest-rider | M05 | Redis GEOSEARCH | distance formula in Postgres | not measured yet |
+| E01-location-write | M05 | Redis script | Postgres upsert | measured: Redis faster, p95 1.216 against 4.431 ms |
+| E02-redis-pipeline | M05 | one script, one trip | read then pipeline, one await per command | measured: script faster, p95 1.081 against 1.928 and 4.77 ms |
+| E03-nearest-rider | M05 | Redis GEOSEARCH | distance formula in Postgres | measured: no clear winner, p95 2.494 against 2.221 ms |
 | E04-live-updates | M07 | SSE | polling every 2 s: delay and requests per order | not measured yet |
 | E05-token-cache | M08 | verify every time | cached verified tokens | not measured yet |
 
@@ -63,3 +63,4 @@ One row when a feature or a tech choice is added, replaced or switched off. Newe
 | 27 Dec 2026 | M02 | JWT (HS256 only) through `@fastify/jwt`, passwords with Node's own scrypt | nothing | First version. No speed comparison, not measured |
 | 27 Dec 2026 | M03 | Unique constraint for idempotency, row lock plus transition table for status changes | nothing | Correctness. Tests with 25 parallel creates and 20 rounds of READY against CANCELLED. Speed not compared |
 | 27 Dec 2026 | M04 | Signed webhook: HMAC over the raw bytes, event id as primary key | nothing | Correctness. Tests with 10 parallel repeats and 10 rounds of payment against cancel. Speed not compared |
+| 27 Dec 2026 | M05 | Rider positions in Redis, written by one script | a plain pipeline without speed | Faster than Postgres here (E01) and than two trips (E02). The nearest query has no clear winner (E03). It stays in Redis because the writes are there |

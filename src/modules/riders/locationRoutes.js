@@ -1,4 +1,4 @@
-import { LAT, LNG } from '../../lib/schemas.js';
+import { LAT, LNG, UUID } from '../../lib/schemas.js';
 import { authenticate, requireRole, requireSelf } from '../auth/guards.js';
 import { forgetSilent, recordLocation } from './location.js';
 
@@ -8,7 +8,7 @@ const schema = {
   tags: ['Riders'],
   summary: 'Report the position of this rider',
   security: [{ bearer: [] }],
-  params: { type: 'object', properties: { id: { type: 'string', format: 'uuid', maxLength: 36 } } },
+  params: { type: 'object', properties: { id: UUID } },
   body: {
     type: 'object',
     properties: {
@@ -25,7 +25,8 @@ export function locationRoutes(app, { redis }) {
 
   app.post('/api/riders/:id/location', { onRequest: self, schema }, async (req) => {
     const { lat = req.body.latitude, lng = req.body.longitude, ts } = req.body;
-    await recordLocation(redis.commands, [{ id: req.params.id, lat, lng, ts: typeof ts === 'number' ? ts : Date.parse(ts) }]);
+    const id = req.params.id.toLowerCase(); // Postgres ignores the case of a UUID, Redis keys do not
+    await recordLocation(redis.commands, [{ id, lat, lng, ts: typeof ts === 'number' ? ts : Date.parse(ts) }]);
     return { ok: true };
   });
 
