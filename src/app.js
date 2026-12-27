@@ -5,6 +5,7 @@ import { AppError, badRequest, notFound } from './lib/errors.js';
 import { useJwt } from './modules/auth/guards.js';
 import { authRoutes } from './modules/auth/routes.js';
 import { evalRoutes } from './modules/eval/routes.js';
+import { locationRoutes } from './modules/riders/locationRoutes.js';
 import { riderRoutes } from './modules/riders/routes.js';
 
 const QUIET = new Set(['/healthz', '/api/riders/:id/location']);
@@ -88,5 +89,6 @@ export async function buildApp(deps) {
   authRoutes(app, deps);
   evalRoutes(app, deps);
   riderRoutes(app, deps);
+  locationRoutes(app, deps);
   return app;
 }
