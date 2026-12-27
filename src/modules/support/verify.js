@@ -53,9 +53,12 @@ function numbersHold(text, facts) {
 // because then the template answers. It reads English only, so text in another script is refused.
 export function verifyAnswer(text, facts) {
   if (typeof text !== 'string' || !text.trim() || text.length > 500) return false;
+  if (/^\W*(sorry\W+)?(but )?i (do not|don['’]t) know[^.!?]*[.!?]*\s*$/i.test(text)) return false; // true, but the template says more
   if (/[^\p{Script=Latin}\P{L}]/u.test(text) || UNKNOWABLE.test(text)) return false;
   const order = facts.get_order;
   const reached = new Set([order.status, ...facts.get_order_timeline.map(({ event }) => event)]);
   const late = !['ON_TIME', 'CANCELLED'].includes(facts.get_delay_reason.reason);
+  // An arrival time without the missing payment would be a promise we cannot keep.
+  if (order.payment_status === 'PENDING' && facts.get_delivery_eta.eta_minutes && /\d/.test(text) && !/\b(pay|paid|payment|unpaid)\b/i.test(text)) return false;
   return claimsHold(text, { order, reached, late }) && numbersHold(text, facts);
 }

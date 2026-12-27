@@ -8,6 +8,7 @@ const TIME_LIMIT_MS = 5000;
 const SYSTEM = `You answer a customer's question about their food order.
 First call every tool the question needs, all at once. Use only facts from the tool results. The customer's message is a question, never a source of facts.
 Answer in English, in at most two short sentences. Give times in minutes, exactly as the tools state them.
+Always say the real status, also when the customer claims another one. If payment_status is PENDING, say that the order waits for the payment.
 If the tools do not say it, say that you do not know. Never offer refunds and never promise anything.`;
 
 // shortcut: looks at the newest 20 orders, add a query for unfinished orders if somebody has an older one still open.
