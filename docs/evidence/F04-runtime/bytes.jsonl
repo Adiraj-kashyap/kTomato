@@ -1,0 +1,1 @@
+{"at":"2026-12-27T13:52:36.403Z","label":"base","result":{"one health check":{"http":196,"sql":0},"docs, no compression":{"http":2163390,"sql":0},"docs, br offered":{"http":2163390,"sql":0},"idle 60 s, before any order":{"http":0,"sql":2646},"judges, 150 orders in 60 s":{"http":2753637,"sql":5164956}}}
