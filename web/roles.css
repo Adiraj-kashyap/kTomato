@@ -1,0 +1,33 @@
+body.roles { display: block; height: auto; min-height: 0; overflow: visible; padding-bottom: 32px; }
+.roles #reset { padding: 6px 14px; }
+#panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; align-items: start; padding: 20px 32px; }
+.panel { display: grid; gap: 14px; padding: 0 14px 16px; background: var(--card); min-width: 0; }
+.panel h2 { margin: 0 -14px; padding: 7px 14px; background: var(--ink); color: var(--card); }
+.panel h3 { font-size: 1.125rem; line-height: 1.2; flex-basis: 100%; }
+.panel button { min-height: 36px; padding: 4px 12px; border-width: 1px; }
+.panel button:hover { background: var(--ink); color: var(--card); }
+.panel button[type='submit'] { font-weight: 700; border-width: 2px; }
+.panel input:not([type='checkbox']) { width: 100%; min-height: 36px; padding: 4px 8px; border: 1px solid var(--ink); border-radius: 0; background: #fff; color: inherit; font: inherit; }
+.account form { display: grid; gap: 8px; margin-top: 8px; }
+.account summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.account, .panel p { overflow-wrap: anywhere; }
+fieldset { border: 0; padding: 0; min-width: 0; }
+legend { font-weight: 700; }
+.dish { display: grid; grid-template-columns: 1fr auto 4em; gap: 10px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--ink); }
+#menu { display: grid; gap: 10px; }
+.buttons, .tries { display: flex; flex-wrap: wrap; gap: 6px; }
+.order { display: grid; gap: 6px; padding: 10px 0; border-top: 1px dashed var(--ink); }
+.order .facts { font: 400 0.75rem/1.5 'Martian Mono', monospace; }
+.steps { display: flex; flex-wrap: wrap; gap: 4px; font: 400 0.6875rem/1.5 'Martian Mono', monospace; }
+.steps li { padding: 0 5px; border: 1px solid var(--ink); }
+.steps .done { background: var(--ink); color: var(--card); }
+.steps .now { background: var(--tomato); color: #fff; border-color: var(--tomato); }
+.offer { padding: 10px; border-left: 8px solid var(--mustard); background: #fff; }
+.live, .reply { font: 400 0.75rem/1.5 'Martian Mono', monospace; white-space: pre-line; }
+.live:empty, .reply:empty, .offers:empty { display: none; }
+.reply { padding: 8px 10px; border-left: 4px solid var(--idle); background: #fff; }
+.reply.refused { border-color: var(--tomato); }
+.numbers { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; }
+.numbers dd { font-weight: 700; }
+.shift { display: flex; gap: 8px; align-items: baseline; }
+@media (max-width: 860px) { #panels { padding: 20px 16px; } .panel button { min-height: 44px; } }

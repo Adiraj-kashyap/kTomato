@@ -66,9 +66,10 @@
       "finished": "27 Dec, 22:04"
     },
     "M12": {
-      "status": "active",
+      "status": "done",
       "started": "27 Dec, 22:08",
-      "note": "Works: README, ARCHITECTURE, learn/M12, examples for all POST bodies (pushed), isOnline removed (not committed). M00-M07, M09, M11 verified. Running: verify M10 then M08 (load), and the cold audit that writes docs/audits/FINAL.md. Next: fix audit findings, fill logs/M12.md, npm test, commit, push, then npx -y -p node@22 node kit/kit.mjs done with an empty database, commit, push. Remove docker containers m12-pg1..4 and m12-rd1..4. 33 old READY test orders are still on the live app"
+      "note": "Works: README, ARCHITECTURE, learn/M12, examples for all POST bodies (pushed), isOnline removed (not committed). M00-M07, M09, M11 verified. Running: verify M10 then M08 (load), and the cold audit that writes docs/audits/FINAL.md. Next: fix audit findings, fill logs/M12.md, npm test, commit, push, then npx -y -p node@22 node kit/kit.mjs done with an empty database, commit, push. Remove docker containers m12-pg1..4 and m12-rd1..4. 33 old READY test orders are still on the live app",
+      "finished": "27 Dec, 22:54"
     },
     "M13": {
       "status": "todo"

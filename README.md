@@ -3,6 +3,7 @@
 Backend for food delivery. When a paid order is ready, it offers the order to the nearest free rider for 30 seconds, moves on to the next rider if nobody answers, and shows the customer the rider's position and an ETA live. Fastify, Postgres and Redis in one Node process, with a small dispatch board as the front page.
 
 - Live: https://ktomato.onrender.com (press "Start a dinner rush")
+- Order it yourself: https://ktomato.onrender.com/roles.html (customer, restaurant, rider and admin side by side)
 - API docs: https://ktomato.onrender.com/docs
 - How it works and why: [ARCHITECTURE.md](ARCHITECTURE.md)
 
@@ -100,7 +101,7 @@ After DELIVERED or CANCELLED the server closes the stream. Call `stream.close()`
 | M7 Support answers and delay reasons | done | A free model has 5 s to answer. If it is late or its text does not match the data, a template answers. `source` says which |
 | G1 Race tests | done | Accept against accept, expiry, cancel |
 | G2 Simulator | done | `npm run simulate` |
-| Frontend | done | Dispatch board at `/`. The 3D map was only checked with software rendering |
+| Frontend | done | Four roles at `/roles.html`: sign in or create an account, order from a menu, pay, cook, deliver. Moves that are not allowed are sent too, and the server's refusal is shown. Dispatch board at `/`. The 3D map was only checked with software rendering |
 | Bonus: batching | done | Two orders in one trip when it saves at least 20% of the distance |
 | Bonus: rate limits | done | Per user and minute: support 20, new orders 300, locations 120, all else 600 |
 | Bonus: surge | done | Changes the search, never the price |
@@ -132,14 +133,16 @@ On the live server (Render Free, 0.1 CPU), measured from a laptop over the inter
 
 | Request | calls | p50 | p95 | p99 |
 |---|---|---|---|---|
-| ping | 2260 | 165 | 368 | 520 |
-| offers | 10479 | 160 | 274 | 433 |
-| create | 300 | 170 | 348 | 543 |
-| webhook | 300 | 185 | 315 | 557 |
-| status | 1200 | 180 | 358 | 599 |
-| accept | 1200 | 176 | 307 | 506 |
+| ping | 2307 | 170 | 420 | 635 |
+| offers | 10303 | 157 | 404 | 616 |
+| create | 300 | 159 | 522 | 717 |
+| webhook | 300 | 184 | 490 | 791 |
+| status | 1200 | 176 | 512 | 791 |
+| accept | 1200 | 168 | 417 | 782 |
 
-The first live run was much worse: p95 between 5 and 7 s, because the free plan had no CPU left. The work after that cut the CPU time per request from 2.06 to about 1.44 ms. The server still used 10 to 13% of a core in the run above, and the plan promises 10%. Under this load there is no reserve.
+The first live run was much worse: p95 between 5 and 7 s, because the free plan had no CPU left. The work after that cut the CPU time per request from 2.06 to about 1.44 ms. The server still used 13 to 14% of a core in the run above, and the plan promises 10%. Under this load there is no reserve.
+
+We measure from a laptop, so its internet counts too. An earlier run of the same code on the same evening had a p95 of 1.1 to 1.3 s, and another failed when the connection dropped.
 
 The comparisons behind the choices, with every run, are in [docs/evidence](docs/evidence/README.md).
 

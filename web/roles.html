@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Order it yourself, Tomato Live</title>
+  <meta name="description" content="One order seen by the customer, the restaurant, the rider and the admin.">
+  <meta name="theme-color" content="#D7DDD6">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23E5341D'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./roles.css">
+  <script type="module" src="./roles.js"></script>
+</head>
+<body class="roles">
+  <header>
+    <p class="brand">Tomato Live</p>
+    <h1>One order, four people</h1>
+    <p>Order as the customer, cook as the restaurant, deliver as the rider, watch as the admin. Every button calls the real API, also the ones that are not allowed right now. The server decides, and its answer is shown.</p>
+    <div class="controls">
+      <a href="/">Dispatch board</a>
+      <a href="/docs">API docs</a>
+      <button id="reset" type="button">Start over with new people</button>
+    </div>
+    <p id="message" role="status">Waking the server.</p>
+  </header>
+  <main id="panels" hidden>
+    <section class="panel" id="customer" aria-labelledby="customer-title">
+      <h2 id="customer-title">Customer</h2>
+      <div class="account"></div>
+      <form id="menu"><fieldset><legend>Menu</legend><div class="dishes"></div></fieldset><button type="submit">Place order</button></form>
+      <div class="orders"></div>
+      <p class="live" aria-live="off"></p>
+      <div class="tries"><h3>Try to break the rules</h3></div>
+      <p class="reply" role="status"></p>
+    </section>
+    <section class="panel" id="restaurant" aria-labelledby="restaurant-title">
+      <h2 id="restaurant-title">Restaurant</h2>
+      <p class="account">Signed in as your own test kitchen.</p>
+      <div class="orders"></div>
+      <p class="reply" role="status"></p>
+    </section>
+    <section class="panel" id="rider" aria-labelledby="rider-title">
+      <h2 id="rider-title">Rider</h2>
+      <div class="account"></div>
+      <label class="shift"><input type="checkbox" id="shift" checked> On shift: send my position every 4 s</label>
+      <div class="offers"></div>
+      <div class="orders"></div>
+      <p class="reply" role="status"></p>
+    </section>
+    <section class="panel" id="admin" aria-labelledby="admin-title">
+      <h2 id="admin-title">Admin</h2>
+      <div class="account"></div>
+      <dl class="numbers"></dl>
+      <div class="orders"></div>
+      <p class="reply" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>

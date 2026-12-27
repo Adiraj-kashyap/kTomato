@@ -81,3 +81,4 @@ One row when a feature or a tech choice is added, replaced or switched off. Newe
 | 27 Dec 2026 | M12 | An example body for every POST in `/docs`, with a test | three of nine had one | A judge can try each call without reading the schema. Not a speed change |
 | 27 Dec 2026 | M12 | Riders who let an order pass are skipped until the 8 km search | asked again while they had room | A free rider 5 km away was never asked. Correctness, tested. Speed not compared |
 | 27 Dec 2026 | M12 | 300 new orders a minute per customer | 60 | The judges' run may use one account. Not a speed change |
+| 27 Dec 2026 | M12 | A page where a visitor plays all four roles | only the board, which plays by itself | Sign-in, menu and order steps could not be tried without curl. Loads on its own, 7 KB gzip of code and styles |

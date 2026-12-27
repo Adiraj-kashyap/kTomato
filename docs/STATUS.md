@@ -16,5 +16,5 @@ Written by `node kit/kit.mjs`. Do not edit by hand.
 | M09 | AI support and delay reasons | AI support 10 | done | 20:50 | 27 Dec, 19:29 |  |
 | M10 | Bonus: rate limit, batching, surge | Bonus up to 30 | done | 21:30 | 27 Dec, 21:19 |  |
 | M11 | 3D dispatch board | 0 on the checklist, helps the demo | done | 22:15 | 27 Dec, 22:04 | Tests and mutation checks pass. Comparing judge-sim without and with public/ (it is moved to public.off during the first |
-| M12 | Docs, audit, release | Engineering 10 | active | 23:00 |  | Works: README, ARCHITECTURE, learn/M12, examples for all POST bodies (pushed), isOnline removed (not committed). M00-M07 |
+| M12 | Docs, audit, release | Engineering 10 | done | 23:00 | 27 Dec, 22:54 | Works: README, ARCHITECTURE, learn/M12, examples for all POST bodies (pushed), isOnline removed (not committed). M00-M07 |
 | M13 | Walkthrough practice | the AI interview | todo | 23:30 |  |  |

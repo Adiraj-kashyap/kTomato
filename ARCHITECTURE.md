@@ -105,6 +105,6 @@ We did not measure this. The plan is:
 
 1. The server's CPU was the limit in every slow run, so first a paid instance, then several API processes behind a balancer. Tracking already works on any of them.
 2. Run the worker and the sweeper as their own service. Today they share the process with the API, and there is no switch for it yet. Two workers are safe, because the locks are in Postgres.
-3. Replace polling for offers with a push to the rider. Polling is most of the requests today: 10,479 of 15,739 in the live run.
+3. Replace polling for offers with a push to the rider. Polling is most of the requests today: 10,303 of 15,607 in the live run, not counting reads.
 4. Split the positions by city, so that one Redis does not hold them all.
 5. Postgres comes last. Indexes on waiting orders and open offers stay small, because they contain only unfinished work. `order_events` is what grows, and old events can move out.
