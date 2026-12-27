@@ -37,7 +37,7 @@ Prefer AWS? One small EC2 instance running Docker Compose (app, Redis, Postgres,
 
 4. **Render, Web Service**: New, Web Service, pick the GitHub repo, region Singapore, runtime Node.
    - Build: `npm ci --include=dev && (test -d web && npm run build || true)`
-   - Start: `npm run migrate && npm run seed && npm start`
+   - Start: `node src/db/migrate.js && node src/db/seed.js && node src/server.js` (1.4 s of CPU, with `npm run` 2.5 s, see F04)
    - Health check path: `/healthz`
    - Environment: `NODE_VERSION=22`, `NODE_ENV=production`, `DATABASE_URL` (Supabase), `REDIS_URL` (Render internal), `JWT_SECRET` (new random value, not your local one), `PAYMENT_WEBHOOK_SECRET=whsec_aiopen_r2_test`, `EVAL_ENABLED=true`, `OFFER_TTL_SECONDS=30`, `OPENROUTER_API_KEY` and `OPENROUTER_MODELS=nvidia/nemotron-3.5-lightning:free,openrouter/free` (M09, optional). Do not set PORT, Render does.
 5. Put the https address in `.env` as `PUBLIC_URL`.

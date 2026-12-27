@@ -34,4 +34,6 @@ Append only. Format: what, why, what it costs.
 
 **D16. Stay on Render Free and make the app cheaper.** The author's decision, after M08 showed that the CPU is the limit. The app needs about 2 ms of CPU per request and the plan allows about 0.7 at the judges' rate. Experiments with a copy of the free server look for the savings, one tab per part. Cost: slow answers under the judges' load until the target is reached, and no reserve afterwards.
 
+**D18. The process remembers verified tokens, and which riders have an open offer.** Both together save 38% of the CPU of a poll (F01). The offer list is read once a second and only says who must ask Postgres, so Postgres still decides. Cost: during a deploy, an offer made by the other process shows up about 1 s later. An account cannot be locked out before its token expires, which was already so.
+
 **D17. The support model is `nvidia/nemotron-3.5-lightning:free`, with hidden reasoning off.** `openrouter/free` alone picks any free model, and all three local checks with it ran past the 5 s limit. Of five free models with tool support, tried once each, this one answered in 2.2 s for both calls. Three answered 429 and one hung for 20 s. Cost: free models change often, so the template must stay good enough alone.

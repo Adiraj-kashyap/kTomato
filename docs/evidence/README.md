@@ -70,3 +70,7 @@ One row when a feature or a tech choice is added, replaced or switched off. Newe
 | 27 Dec 2026 | M08 | Sweeper jobs with a lower priority than new orders | one queue order for all | READY to offer beside 150 orders nobody can serve and 6,000 silent riders: p95 3832 to 1171 ms |
 | 27 Dec 2026 | M08 | Silent riders leave the search set after 60 s, checked every 15 s | after 10 minutes, checked every 60 s | Same setup, after the first clean-up: p50 21 ms, p95 35 ms |
 | 27 Dec 2026 | M09 | Support answers: a free model through OpenRouter picks the facts and words them, `verifyAnswer` checks the text, a template stands in | nothing | Grounded answers. Three real questions took 2.6 to 4.5 s. The template takes 51 ms p50 on a busy laptop. Delay reasons are rules, not the model |
+| 27 Dec 2026 | M08 | One query a second lists riders with an open offer, and verified tokens are remembered | a query and a token check for each poll | Whole app 2.06 to 1.61 ms CPU per request, F01 |
+| 27 Dec 2026 | M08 | A ping is one Redis script that also publishes. The process with the stream builds the message | three Redis trips and a copy of each order in Redis | Whole app 1.61 to 1.44 ms CPU per request, F03 |
+| 27 Dec 2026 | M08 | Idle connections stay open for 120 s | 72 s | Longer than the 75 s of Render's proxy. Safety, not speed, F04 |
+| 27 Dec 2026 | M08 | Orders and payments unchanged | timers instead of delayed jobs were tried | 16% less per order, but no gain in the whole app, F02 |
