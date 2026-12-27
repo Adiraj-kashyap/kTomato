@@ -4,11 +4,11 @@ const ROAD_FACTOR = 1.4;
 const DEFAULT_KMH = 22;
 const MIN_KMH = 5; // A rider standing still would otherwise never arrive.
 const FIND_RIDER = 180;
-const HANDOVER = 120;
+export const HANDOVER = 120;
 const AT_DOOR = 60; // Also keeps the ETA above the 30 s minimum.
 const OVERDUE_PREP = 300;
 
-const travel = (from, to, kmh) =>
+export const travel = (from, to, kmh) =>
   distanceM(from, to) * ROAD_FACTOR / (Math.max(MIN_KMH, kmh ?? DEFAULT_KMH) / 3.6);
 
 function prepLeft(order, now) {

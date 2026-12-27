@@ -7,8 +7,13 @@ const KM_PER_DEGREE = 111.32;
 const NO_OPEN_OFFER = "NOT EXISTS (SELECT 1 FROM offers f WHERE f.order_id = o.id AND f.status = 'PENDING')";
 const WAITING = `o.status = 'READY' AND o.rider_id IS NULL AND ${NO_OPEN_OFFER}`;
 
-const addEvent = (client, orderId, type, riderId) => client.query(
-  "INSERT INTO order_events (order_id, type, actor_role, actor_id, at) VALUES ($1, $2, 'rider', $3, clock_timestamp())", [orderId, type, riderId]);
+const addEvent = (client, orderId, type, riderId, data = {}) => client.query(
+  "INSERT INTO order_events (order_id, type, actor_role, actor_id, data, at) VALUES ($1, $2, 'rider', $3, $4, clock_timestamp())", [orderId, type, riderId, data]);
+
+// The rider's order when it is the only one and still at the restaurant. The planner reads it only for riders with load 1.
+const HELD = `CASE WHEN r.load = 1 THEN (
+  SELECT json_build_object('id', h.id, 'pickup_lat', h.pickup_lat, 'pickup_lng', h.pickup_lng, 'drop_lat', h.drop_lat, 'drop_lng', h.drop_lng)
+  FROM orders h WHERE h.rider_id = r.id AND h.status = 'READY' LIMIT 1) END`;
 
 export async function findWaiting(client, orderId) {
   const [order] = await client.query(`SELECT o.pickup_lat AS lat, o.pickup_lng AS lng FROM orders o WHERE o.id = $1 AND ${WAITING}`, [orderId]);
@@ -33,25 +38,26 @@ async function reserveFirst(client, ranked) {
   }
 }
 
-// Transaction A of dispatch.sql. near is [{ id, distanceM }] from Redis.
+// Transaction A of dispatch.sql. near is [{ id, distanceM }] from Redis. batchPickupM is how far apart two pickups of one trip may be, 0 for no batching.
 // outcome: OFFERED, CLOSED (nothing to do for this order), FULL (nobody has room), or BUSY (others took the room first).
-export const offerOrder = (db, orderId, near, ttlSeconds) => db.tx(async (client) => {
+export const offerOrder = (db, orderId, near, { ttlSeconds, batchPickupM }) => db.tx(async (client) => {
   const order = await lockOrder(client, orderId);
   if (order?.status !== 'READY' || order.rider_id) return { outcome: 'CLOSED' };
   // Its own statement: only a query that starts after the lock sees what the last holder committed.
   if ((await client.query("SELECT 1 FROM offers WHERE order_id = $1 AND status = 'PENDING'", [orderId])).length) return { outcome: 'CLOSED' };
   const candidates = await client.query(`
     SELECT r.id, c.distance_m, u.eval_batch,
-           (SELECT count(*)::int FROM offers f WHERE f.order_id = $1 AND f.rider_id = r.id) AS past_offers
+           (SELECT count(*)::int FROM offers f WHERE f.order_id = $1 AND f.rider_id = r.id) AS past_offers,
+           ${batchPickupM ? HELD : 'NULL'} AS held
     FROM unnest($2::uuid[], $3::int[]) AS c(id, distance_m) JOIN riders r ON r.id = c.id JOIN users u ON u.id = r.id
     WHERE r.load < r.capacity`, [orderId, near.map((rider) => rider.id), near.map((rider) => rider.distanceM)]);
   if (!candidates.length) return { outcome: 'FULL' };
-  const rider = await reserveFirst(client, rank(candidates, order));
+  const rider = await reserveFirst(client, rank(candidates, order, { batchPickupM }));
   if (!rider) return { outcome: 'BUSY' };
   const [offer] = await client.query(`
-    INSERT INTO offers (order_id, rider_id, distance_m, expires_at) VALUES ($1, $2, $3, now() + make_interval(secs => $4))
-    RETURNING id, order_id, rider_id, expires_at`, [orderId, rider.id, rider.distance_m, ttlSeconds]);
-  await addEvent(client, orderId, 'OFFERED', rider.id);
+    INSERT INTO offers (order_id, rider_id, distance_m, expires_at, batch) VALUES ($1, $2, $3, now() + make_interval(secs => $4), $5)
+    RETURNING id, order_id, rider_id, expires_at`, [orderId, rider.id, rider.distance_m, ttlSeconds, rider.batch]);
+  await addEvent(client, orderId, 'OFFERED', rider.id, rider.batch ? { batch: rider.batch } : {});
   return { outcome: 'OFFERED', offer };
 });
 

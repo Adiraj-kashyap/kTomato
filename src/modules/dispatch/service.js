@@ -4,6 +4,7 @@ import { keys } from '../../redis.js';
 import { findNear, positionsOf } from '../riders/location.js';
 import { noteOffer } from '../riders/offerHint.js';
 import { publishOrder } from '../tracking/publisher.js';
+import { BATCH_PICKUP_M } from './scoring.js';
 import { acceptOffer, closeOffer, findOffer, findWaiting, offerOrder, waitingNear } from './repo.js';
 
 // The wide ring is asked only when the near one has nobody free. The limits are high, because full riders are dropped later, in SQL.
@@ -18,7 +19,7 @@ export const LAST_ATTEMPT = RETRY_MS.length;
 async function tryRing({ db, config }, orderId, near) {
   let result = { outcome: 'FULL' };
   for (let i = 0; i < MAX_BUSY && near.length; i++) {
-    result = await offerOrder(db, orderId, near, config.offerTtlSeconds);
+    result = await offerOrder(db, orderId, near, { ttlSeconds: config.offerTtlSeconds, batchPickupM: config.batching ? BATCH_PICKUP_M : 0 });
     if (result.outcome !== 'BUSY') break;
   }
   return result;
