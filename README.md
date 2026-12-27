@@ -7,7 +7,7 @@ Assigns ready food orders to the nearest rider and streams the delivery live.
 These commands need bash, curl, openssl and Node (only to read JSON). Run them in one terminal, top to bottom. The last command removes the waiting order of the surge example.
 
 ```bash
-BASE=https://YOUR-APP.onrender.com   # or http://localhost:3000
+BASE=https://ktomato.onrender.com   # or http://localhost:3000
 SECRET=whsec_aiopen_r2_test          # the webhook secret from the brief
 get() { node -pe 'JSON.parse(require("fs").readFileSync(0, "utf8"))'"$1"; }
 as() { curl -s -H "Authorization: Bearer $1" -H 'Content-Type: application/json' "${@:2}"; }
@@ -58,6 +58,6 @@ as "$CUSTOMER" -i "$BASE/api/support/ask" -d '{"question":"Where is my order?"}'
 actors 0 20.5 75.5
 ORDER=$(ready); sleep 12
 ADMIN=$(curl -s "$BASE/api/auth/login" -H 'Content-Type: application/json' -d '{"email":"admin@tomato.live","password":"Tomato@123"}' | get .token)
-as "$ADMIN" "$BASE/api/ops/metrics" | get '.surge'
+as "$ADMIN" "$BASE/api/ops/metrics" | get ".surge.find((area) => area.restaurant_id === '$KITCHEN_ID')"
 as "$KITCHEN" -o /dev/null -w '%{http_code}\n' "$BASE/api/orders/$ORDER/status" -d '{"status":"CANCELLED"}'
 ```

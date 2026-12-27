@@ -14,7 +14,7 @@ Written by `node kit/kit.mjs`. Do not edit by hand.
 | M07 | Live tracking and ETA | Realtime and ETA 15 | done | 19:30 | 27 Dec, 17:18 | Works: publisher, gateway, track route, live rider in order JSON, 21 mutations caught, learn note written. Left: run tes |
 | M08 | Load proof: races, simulator, live run | protects Dispatch 20, adds G1 and G2 | done | 20:15 | 27 Dec, 21:03 | All free- tabs merged. CPU per request from 2.06 to about 1.44 ms on a quiet laptop |
 | M09 | AI support and delay reasons | AI support 10 | done | 20:50 | 27 Dec, 19:29 |  |
-| M10 | Bonus: rate limit, batching, surge | Bonus up to 30 | active | 21:30 |  |  |
+| M10 | Bonus: rate limit, batching, surge | Bonus up to 30 | done | 21:30 | 27 Dec, 21:19 |  |
 | M11 | 3D dispatch board | 0 on the checklist, helps the demo | todo | 22:15 |  |  |
 | M12 | Docs, audit, release | Engineering 10 | todo | 23:00 |  |  |
 | M13 | Walkthrough practice | the AI interview | todo | 23:30 |  |  |
