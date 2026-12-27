@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
+import { createDb } from '../../../src/db/pool.js';
 import { ownStores } from '../../../test/dispatchWorld.js';
 
 const RIDERS = 100, SECONDS = 25, FIRST_PORT = 3120;
@@ -25,6 +26,9 @@ if (process.send) { // a child: the app itself, which also reports its CPU time
 
 async function main(versions) {
   const stores = await ownStores(11);
+  const db = createDb(stores);
+  await db.query('TRUNCATE users CASCADE'); // an order left by a test would be offered to a poller
+  await db.close();
   const env = { ...process.env, DATABASE_URL: stores.databaseUrl, REDIS_URL: stores.redisUrl, NODE_ENV: 'development', EVAL_ENABLED: 'true', LOG_LEVEL: 'info' };
   const apps = versions.map(([name, folder], i) => ({ name, base: `http://127.0.0.1:${FIRST_PORT + i}`,
     child: fork(import.meta.filename, [folder], { env: { ...env, PORT: FIRST_PORT + i }, stdio: ['ignore', 'ignore', 'inherit', 'ipc'] }) }));
@@ -37,9 +41,10 @@ async function main(versions) {
       await sleep(Math.random() * 1000);
       while (counting) {
         polls++;
-        await Promise.all(apps.map(async ({ base }) => {
+        await Promise.all(apps.map(async ({ name, base }) => {
           const res = await fetch(`${base}/api/riders/${rider.id}/offers`, { headers: { authorization: `Bearer ${rider.token}` } });
-          if (await res.text() !== '{"offers":[]}') throw new Error('wrong answer');
+          const text = await res.text();
+          if (text !== '{"offers":[]}') throw new Error(`${name} answered ${res.status} ${text.slice(0, 300)}`);
         }));
         await sleep(1000);
       }
