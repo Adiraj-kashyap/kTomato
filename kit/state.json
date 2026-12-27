@@ -44,9 +44,9 @@
       "finished": "27 Dec, 17:18"
     },
     "M08": {
-      "status": "blocked",
+      "status": "active",
       "started": "27 Dec, 17:23",
-      "note": "Render Free is out of CPU under the judges' load. Staying on Free (D16): merge the free- tabs from docs/FREE.md, then reopen M08 and run done"
+      "note": "All free- tabs merged. CPU per request from 2.06 to about 1.44 ms on a quiet laptop"
     },
     "M09": {
       "status": "done",
