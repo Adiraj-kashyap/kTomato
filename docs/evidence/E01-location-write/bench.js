@@ -24,7 +24,7 @@ const UPSERT = `
     ON CONFLICT (id) DO UPDATE SET lat = excluded.lat, lng = excluded.lng, seen = excluded.seen,
       speed = greatest(5, least(45, 0.7 * coalesce(old.speed, 20) + 0.3 * least(100,
         111.195 * sqrt((excluded.lat - old.lat) ^ 2 + ((excluded.lng - old.lng) * cos(radians(excluded.lat))) ^ 2)
-        / (greatest(0.001, extract(epoch FROM excluded.seen - old.seen)) / 3600)))))
+        / (greatest(0.001, extract(epoch FROM excluded.seen - old.seen)) / 3600))))
     RETURNING speed)
   SELECT speed, ARRAY(SELECT order_id FROM bench_e01_orders WHERE rider_id = $1) AS orders FROM ping`;
 
