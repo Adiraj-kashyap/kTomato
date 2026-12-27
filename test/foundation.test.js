@@ -49,6 +49,15 @@ test('system routes answer', async (t) => {
   assert.ok((await app.inject('/docs/json')).json().components.securitySchemes.bearer);
 });
 
+test('/docs shows an example for every POST body', async (t) => {
+  const { app } = await testApp(t, { evalEnabled: true });
+  const { paths } = (await app.inject('/docs/json')).json();
+  const bodies = Object.entries(paths).filter(([, path]) => path.post?.requestBody)
+    .map(([url, path]) => [url, path.post.requestBody.content['application/json']]);
+  assert.ok(bodies.length >= 9);
+  assert.deepEqual(bodies.filter(([, body]) => !body.example && !body.examples && !body.schema.example && !body.schema.examples).map(([url]) => url), []);
+});
+
 test('an idle connection stays open longer than the proxy in front of us keeps it', async (t) => {
   const { app } = await testApp(t);
   assert.ok(app.server.keepAliveTimeout > 75_000);

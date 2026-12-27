@@ -13,6 +13,7 @@ const body = {
     near: { type: 'object', required: ['lat', 'lng'], properties: { lat: LAT, lng: LNG } },
     rider_capacity: { type: 'integer', minimum: 1, maximum: 10, default: 2 },
   },
+  examples: [{ riders: 2, restaurants: 1, customers: 1, near: { lat: 12.97, lng: 80.22 }, rider_capacity: 2 }],
 };
 
 export function evalRoutes(app, deps) {

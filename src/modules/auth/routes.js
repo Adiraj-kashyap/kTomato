@@ -16,8 +16,14 @@ const registerBody = {
     lng: LNG,
   },
   dependencies: { lat: ['lng'], lng: ['lat'] },
+  examples: [{ email: 'asha@example.com', password: 'Tomato@123', name: 'Asha', role: 'customer', lat: 12.99, lng: 80.24 }],
 };
-const loginBody = { type: 'object', required: ['email', 'password'], properties: { email, password: { type: 'string', maxLength: 200 } } };
+const loginBody = {
+  type: 'object',
+  required: ['email', 'password'],
+  properties: { email, password: { type: 'string', maxLength: 200 } },
+  examples: [{ email: 'customer@tomato.live', password: 'Tomato@123' }],
+};
 
 export function authRoutes(app, { db }) {
   const withToken = (user) => ({ token: signToken(app, user), user });

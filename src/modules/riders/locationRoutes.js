@@ -19,6 +19,7 @@ const schema = {
       ts: { description: 'Optional phone time, ISO 8601 or ms. Only used to ignore a ping that arrives late.' },
     },
     anyOf: [{ required: ['lat', 'lng'] }, { required: ['latitude', 'longitude'] }],
+    examples: [{ lat: 12.975, lng: 80.225 }],
   },
   response: { 200: { type: 'object', properties: { ok: { type: 'boolean' } } } },
 };

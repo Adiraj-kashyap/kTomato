@@ -43,6 +43,7 @@ const statusBody = {
   type: 'object',
   required: ['status'],
   properties: { status: { type: 'string', enum: STATES }, reason: { type: 'string', maxLength: 500 } },
+  examples: [{ status: 'READY' }],
 };
 // Query values are text and the app does not convert types, so the range is a pattern.
 const listQuery = { type: 'object', properties: { limit: { type: 'string', pattern: '^([1-9]|[1-4][0-9]|50)$', default: '20', description: '1 to 50' } } };

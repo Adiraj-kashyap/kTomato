@@ -15,7 +15,7 @@ function payRoute(app, deps) {
     tags: ['Test hook'],
     summary: 'Pay a test order, as the payment provider would',
     security: [{ bearer: [] }],
-    body: { type: 'object', required: ['order_id'], properties: { order_id: UUID } },
+    body: { type: 'object', required: ['order_id'], properties: { order_id: UUID }, examples: [{ order_id: '3f0c9a52-6f0e-4a53-9a55-0d4a3c1f7b11' }] },
   };
   app.post('/api/demo/pay', { onRequest: [authenticate, requireRole('customer')], schema }, async (req) => {
     const order = await getOrder(deps, { id: req.user.sub, role: req.user.role }, req.body.order_id.toLowerCase());
