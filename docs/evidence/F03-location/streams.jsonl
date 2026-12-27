@@ -1,0 +1,12 @@
+{"at":"2026-12-27T13:58:40.678Z","label":"base","ping_ms_no_viewers":3.609,"ping_ms_50_viewers":1.515,"messages":1000,"messages_expected":1000}
+{"at":"2026-12-27T14:02:46.206Z","label":"c","ping_ms_no_viewers":0.79,"ping_ms_50_viewers":0.729,"messages":1000,"messages_expected":1000}
+{"at":"2026-12-27T14:03:52.540Z","label":"a","ping_ms_no_viewers":0.899,"ping_ms_50_viewers":0.93,"messages":1000,"messages_expected":1000}
+{"at":"2026-12-27T14:04:28.513Z","label":"b","ping_ms_no_viewers":0.918,"ping_ms_50_viewers":0.928,"messages":1000,"messages_expected":1000}
+{"at":"2026-12-27T14:07:08.452Z","label":"base","ping_ms_no_viewers":2.757,"ping_ms_50_viewers":3.011,"messages":1000,"messages_expected":1000}
+{"at":"2026-12-27T14:08:16.272Z","label":"c","ping_ms_no_viewers":0.794,"ping_ms_50_viewers":0.721,"messages":1000,"messages_expected":1000}
+{"at":"2026-12-27T14:25:40.967Z","label":"d","ping_ms_no_viewers":1.013,"ping_ms_50_viewers":0.841,"messages":1000,"messages_expected":1000}
+{"at":"2026-12-27T14:26:18.761Z","label":"a","ping_ms_no_viewers":0.925,"ping_ms_50_viewers":0.962,"messages":1000,"messages_expected":1000}
+{"at":"2026-12-27T14:26:56.415Z","label":"b","ping_ms_no_viewers":0.928,"ping_ms_50_viewers":0.921,"messages":1000,"messages_expected":1000}
+{"at":"2026-12-27T14:31:26.669Z","label":"d","ping_ms_no_viewers":1.421,"ping_ms_50_viewers":1.346,"messages":1000,"messages_expected":1000}
+{"at":"2026-12-27T14:34:50.787Z","label":"g","ping_ms_no_viewers":1.19,"ping_ms_50_viewers":1.266,"messages":1000,"messages_expected":1000}
+{"at":"2026-12-27T14:35:29.456Z","label":"base","ping_ms_no_viewers":2.339,"ping_ms_50_viewers":2.439,"messages":1000,"messages_expected":1000}

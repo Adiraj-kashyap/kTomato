@@ -1,6 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { keys } from '../../redis.js';
-import { remember } from './publisher.js';
 import { findOrders } from './repo.js';
 import { isFinished, livePositions, stageOf, toMessage } from './state.js';
 
@@ -31,14 +30,22 @@ function sendPending(viewer) {
   if (pending) send(viewer, pending);
 }
 
+// Keeps what a raw position needs to become a message: the order's points, its status and its rider.
+// News may arrive in the wrong order. The later stage wins.
+function learn(group, order) {
+  const known = group.order;
+  const newer = !known.status || stageOf(order.status, order.rider_id) >= stageOf(known.status, known.rider_id);
+  group.order = newer ? { ...known, ...order } : { ...order, ...known };
+}
+
 // Fans out order updates to open streams. One Redis connection for the whole process, however many people watch.
 export function createGateway({ db, redis }) {
-  const groups = new Map(); // order id -> { viewers, ready, quiet }
+  const groups = new Map(); // order id -> { viewers, ready, quiet, order }
 
   function openGroup(orderId) {
     // If Redis is down, the snapshot goes out anyway. The client subscribes by itself later, and tick() covers the gap.
     const subscribed = redis.subscriber.subscribe(keys.orderChannel(orderId)).catch(logError);
-    const group = { viewers: new Set(), quiet: true, ready: Promise.race([subscribed, sleep(SUBSCRIBE_WAIT_MS, null, { ref: false })]) };
+    const group = { viewers: new Set(), quiet: true, order: {}, ready: Promise.race([subscribed, sleep(SUBSCRIBE_WAIT_MS, null, { ref: false })]) };
     groups.set(orderId, group);
     return group;
   }
@@ -54,7 +61,7 @@ export function createGateway({ db, redis }) {
   // Holds messages back until open() has sent the snapshot. Leaves by itself when the response closes.
   function join(orderId, res) {
     const group = groups.get(orderId) ?? openGroup(orderId);
-    const viewer = { res, ready: group.ready, held: true, blocked: false, closed: false, pending: null, stage: 0, lastId: 0 };
+    const viewer = { res, group, ready: group.ready, held: true, blocked: false, closed: false, pending: null, stage: 0, lastId: 0 };
     group.viewers.add(viewer);
     res.on('close', () => leave(orderId, group, viewer));
     res.on('error', () => {}); // a broken connection also emits close
@@ -62,7 +69,8 @@ export function createGateway({ db, redis }) {
     return viewer;
   }
 
-  function open(viewer, snapshot) {
+  function open(viewer, snapshot, order) {
+    learn(viewer.group, order);
     viewer.held = false;
     viewer.stage = 0;
     send(viewer, snapshot);
@@ -86,6 +94,7 @@ export function createGateway({ db, redis }) {
     }
     if (!groups.size) return;
     const orders = await findOrders(db, [...groups.keys()]);
+    for (const order of orders) if (groups.has(order.id)) learn(groups.get(order.id), order);
     const positions = await livePositions(redis.commands, orders);
     for (const order of orders) {
       const stage = stageOf(order.status, order.rider_id);
@@ -93,10 +102,21 @@ export function createGateway({ db, redis }) {
       if (missed || quiet.has(order.id)) deliver(order.id, toMessage(missed ? 'status' : 'eta', order, positions.get(order.id)));
       if (groups.has(order.id)) groups.get(order.id).quiet = true; // only messages from outside postpone the next one
     }
-    await remember(redis.commands, orders);
   }
 
-  const onMessage = (channel, text) => deliver(channel.slice(CHANNEL_PREFIX), JSON.parse(text));
+  function onMessage(channel, text) {
+    const orderId = channel.slice(CHANNEL_PREFIX);
+    const group = groups.get(orderId);
+    if (!group) return;
+    const message = JSON.parse(text);
+    if (message.type !== 'location') {
+      learn(group, { status: message.status, rider_id: message.rider?.id ?? null });
+      return deliver(orderId, message);
+    }
+    const { order } = group;
+    // No id: the first snapshot is still on its way, and it brings the position.
+    if (order.id && !isFinished(order) && order.rider_id === message.rider.id) deliver(orderId, toMessage('location', order, message.rider));
+  }
   redis.subscriber.on('message', onMessage);
   const timer = setInterval(() => tick().catch(logError), TICK_MS);
   timer.unref();

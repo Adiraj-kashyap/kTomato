@@ -40,6 +40,6 @@ export function trackingRoutes(app, deps) {
     reply.hijack();
     if (viewer.closed) return;
     reply.raw.writeHead(200, HEADERS);
-    gateway.open(viewer, toMessage('snapshot', order, positions.get(id)));
+    gateway.open(viewer, toMessage('snapshot', order, positions.get(id)), order);
   });
 }
