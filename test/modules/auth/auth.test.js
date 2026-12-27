@@ -102,6 +102,30 @@ test('bad tokens are 401, even when the body is bad too', async (t) => {
   }
 });
 
+test('a remembered token is still refused once it is changed or expired', async (t) => {
+  const { app } = await testApp(t);
+  app.get('/me', { onRequest: authenticate }, async (req) => req.user);
+  const claims = { sub: randomUUID(), role: 'rider' };
+  const token = app.jwt.sign(claims, { expiresIn: '1h' });
+  const get = (value) => app.inject({ url: '/me', headers: bearer(value) });
+  for (let i = 0; i < 2; i++) assert.equal((await get(token)).json().sub, claims.sub);
+  assert.equal(app.verified.size, 1);
+
+  const [head, , signature] = token.split('.');
+  const admin = Buffer.from(JSON.stringify({ ...claims, role: 'admin', exp: 4e9 })).toString('base64url');
+  assert.equal((await get(`${head}.${admin}.${signature}`)).statusCode, 401);
+  const later = Date.now() + 3600_000;
+  t.mock.method(Date, 'now', () => later);
+  assert.equal((await get(token)).statusCode, 401);
+});
+
+test('at most 1000 tokens are remembered', async (t) => {
+  const { app } = await testApp(t);
+  app.get('/me', { onRequest: authenticate }, async (req) => req.user);
+  for (let i = 0; i < 1005; i++) await app.inject({ url: '/me', headers: bearer(app.jwt.sign({ sub: String(i), role: 'rider' })) });
+  assert.equal(app.verified.size, 1000);
+});
+
 test('role matrix', async (t) => {
   const { app, db } = await testApp(t);
   await seed(db);

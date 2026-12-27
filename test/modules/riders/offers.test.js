@@ -1,6 +1,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { dispatchOrder } from '../../../src/modules/dispatch/service.js';
+import { worldOn } from '../../dispatchWorld.js';
 import { bearer, createActors, testApp } from '../../helpers.js';
+
+const world = worldOn(9);
+
+test('a rider who just saw an empty list sees a new offer at once', async (t) => {
+  const w = await world(t);
+  assert.deepEqual(await w.visible(w.rider), []);
+  const id = await w.ready();
+  await dispatchOrder(w.deps, { orderId: id });
+  assert.deepEqual((await w.visible(w.rider)).map((offer) => offer.order_id), [id]);
+});
 
 test('a rider sees only open, unexpired offers', async (t) => {
   const { app, db } = await testApp(t);
