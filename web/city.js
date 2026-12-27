@@ -1,6 +1,7 @@
 // A paper city built from a seed. Both maps draw it. One unit is 20 metres.
 
-export const CENTRE = { lat: 12.9716, lng: 80.2209 };
+// A new place per visit, far from the coordinates in the brief: the riders of a visitor must not get the orders of a judge.
+export const CENTRE = { lat: 26 + Math.random(), lng: 91 + Math.random() };
 export const SIZE = 120;
 
 const METRES_PER_DEGREE = 111_320;

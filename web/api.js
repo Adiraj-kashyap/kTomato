@@ -1,9 +1,10 @@
 // Every call the page makes to the server. Paths and bodies follow docs/CONTRACT.md.
 
-async function request(method, path, { token, body, headers, signal, timeout = 15_000 } = {}) {
+async function request(method, path, { token, body, headers, signal, keepalive, timeout = 15_000 } = {}) {
   const limit = AbortSignal.timeout(timeout);
   const res = await fetch(path, {
     method,
+    keepalive,
     headers: {
       ...(body && { 'content-type': 'application/json' }),
       ...(token && { authorization: `Bearer ${token}` }),
@@ -34,6 +35,19 @@ export const getOrder = (actor, orderId, signal) =>
 
 export const setStatus = (actor, orderId, status, signal) =>
   request('POST', `/api/orders/${orderId}/status`, { token: actor.token, body: { status }, signal });
+
+// keepalive lets the request finish when the tab is already closing.
+export const leaveStatus = (actor, orderId, status) =>
+  request('POST', `/api/orders/${orderId}/status`, { token: actor.token, body: { status }, keepalive: true });
+
+export const payDemo = (customer, orderId, signal) =>
+  request('POST', '/api/demo/pay', { token: customer.token, body: { order_id: orderId }, signal });
+
+export const askSupport = (customer, question, orderId) =>
+  request('POST', '/api/support/ask', { token: customer.token, body: { question, order_id: orderId } });
+
+// EventSource cannot send headers, so the token goes in the address.
+export const trackUrl = (customer, orderId) => `/api/orders/${orderId}/track?token=${encodeURIComponent(customer.token)}`;
 
 export const sendLocation = (rider, { lat, lng }, signal) =>
   request('POST', `/api/riders/${rider.id}/location`, { token: rider.token, body: { lat, lng }, signal });

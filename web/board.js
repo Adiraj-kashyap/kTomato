@@ -1,10 +1,11 @@
 // What the board knows, and the sentences and lines worked out from it. No DOM and no network here.
 // riders:   id -> { id, token, no, silenced, lat?, lng? }
 // kitchens: id -> { id, token, no, lat?, lng? }
+// customers: id -> { id, token, no }
 // orders:   id -> order JSON from the API
 // offers:   order id -> { offer_id, rider_id, expires_at }
 
-export const board = { riders: new Map(), kitchens: new Map(), orders: new Map(), offers: new Map() };
+export const board = { riders: new Map(), kitchens: new Map(), customers: new Map(), orders: new Map(), offers: new Map() };
 
 export function clear() {
   for (const map of Object.values(board)) map.clear();

@@ -5,6 +5,7 @@ import { AppError, badRequest, notFound } from './lib/errors.js';
 import { useRateLimit } from './lib/rateLimit.js';
 import { useJwt } from './modules/auth/guards.js';
 import { authRoutes } from './modules/auth/routes.js';
+import { demoRoutes } from './modules/demo/routes.js';
 import { evalRoutes } from './modules/eval/routes.js';
 import { opsRoutes } from './modules/ops/routes.js';
 import { orderRoutes } from './modules/orders/routes.js';
@@ -104,5 +105,6 @@ export async function buildApp(deps) {
   trackingRoutes(app, deps);
   supportRoutes(app, { ...deps, chat: createChat(deps.config) });
   opsRoutes(app, deps);
+  await demoRoutes(app, deps);
   return app;
 }

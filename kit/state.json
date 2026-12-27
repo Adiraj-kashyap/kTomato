@@ -60,7 +60,10 @@
       "finished": "27 Dec, 21:19"
     },
     "M11": {
-      "status": "todo"
+      "status": "done",
+      "started": "27 Dec, 21:53",
+      "note": "Tests and mutation checks pass. Comparing judge-sim without and with public/ (it is moved to public.off during the first half). Left: Audit section, commit, done, push, live check",
+      "finished": "27 Dec, 22:04"
     },
     "M12": {
       "status": "todo"

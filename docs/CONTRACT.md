@@ -55,6 +55,8 @@ Body `{ riders, restaurants, customers, near: { lat, lng }, rider_capacity: 2 }`
 200 `{ riders: [{ id, token, capacity }], restaurants: [{ id, token }], customers: [{ id, token }] }`.
 Everyone is placed at random within 1 km of `near`. Riders start online, as if they had just pinged.
 
+`POST /api/demo/pay` `{ order_id }`, customer only, exists only while `EVAL_ENABLED=true`. Pays the caller's own test-hook order through the real webhook, for the board, because a browser must not hold the secret. 200 `{ received, duplicate }`. An order that is not from the test hook is 403.
+
 ### Orders
 `POST /api/orders` **brief**, customer only, header `Idempotency-Key` (1 to 200 characters).
 ```json
