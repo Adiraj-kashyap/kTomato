@@ -9,6 +9,5 @@ Written by `node scripts/compare.js`. Do not edit. Latest run of each experiment
 | [E02-redis-pipeline](E02-redis-pipeline/README.md) | script_1_trip | 0.757 | 1.081 | in use, faster | laptop, Docker | f9a6dc6 | 2026-12-27 |
 | [E02-redis-pipeline](E02-redis-pipeline/README.md) | read_then_pipeline_2_trips | 1.325 | 1.928 |  | laptop, Docker | f9a6dc6 | 2026-12-27 |
 | [E02-redis-pipeline](E02-redis-pipeline/README.md) | one_by_one_6_trips | 3.637 | 4.77 |  | laptop, Docker | f9a6dc6 | 2026-12-27 |
-| [E03-nearest-rider](E03-nearest-rider/README.md) | redis | 1.744 | 2.494 | in use | laptop, Docker | 5899933 | 2026-12-27 |
-| [E03-nearest-rider](E03-nearest-rider/README.md) | postgres | 1.608 | 2.221 |  | laptop, Docker | 5899933 | 2026-12-27 |
-| E03-nearest-rider | no clear winner: the rounds disagree | | | | | | |
+| [E03-nearest-rider](E03-nearest-rider/README.md) | redis | 1.024 | 1.549 | in use, faster | laptop, Docker | 094f685+uncommitted | 2026-12-27 |
+| [E03-nearest-rider](E03-nearest-rider/README.md) | postgres | 1.641 | 2.414 |  | laptop, Docker | 094f685+uncommitted | 2026-12-27 |

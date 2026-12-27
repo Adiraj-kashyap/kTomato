@@ -1,4 +1,7 @@
 import { badRequest, conflict, forbidden, notFound, unauthenticated } from '../../lib/errors.js';
+import { afterCommit } from '../../lib/afterCommit.js';
+import { keys } from '../../redis.js';
+import { wakeNearRider, wakeWaiting } from '../dispatch/service.js';
 import { hashBody } from './body.js';
 import { check, isParty, ownerColumn } from './machine.js';
 import { priceItems } from './pricing.js';
@@ -13,8 +16,16 @@ const REFUSALS = {
   ILLEGAL_TRANSITION: (from, to) => conflict('ILLEGAL_TRANSITION', `${from} cannot go to ${to}`),
 };
 
-// Runs after commit. M06 enqueues dispatch here and M07 publishes the change.
-export async function onStatusChanged(_order) {}
+// Runs after commit, only for real changes. M07 publishes the change here.
+export async function onStatusChanged(deps, order) {
+  const { status, rider_id } = order;
+  if (status === 'READY') return deps.queue.dispatch([order.id]);
+  if (status !== 'DELIVERED' && status !== 'CANCELLED') return;
+  if (rider_id) await afterCommit(() => deps.redis.commands.srem(keys.riderOrders(rider_id), order.id));
+  if (status === 'DELIVERED') return wakeNearRider(deps, rider_id, 1);
+  // A withdrawn offer freed a rider close to the restaurant. Before READY there was no offer.
+  if (order.ready_at) await wakeWaiting(deps, { lat: order.pickup_lat, lng: order.pickup_lng }, 1);
+}
 
 async function buildOrder(db, customerId, body) {
   const itemRefs = body.items.map((item) => item.menu_item_id?.toLowerCase() ?? item.name);
@@ -52,8 +63,8 @@ export async function getOrder({ db }, actor, id) {
 
 export const getOwnOrders = ({ db }, actor, limit) => listOrders(db, ownerColumn(actor.role), actor.id, limit);
 
-export async function transition({ db }, actor, { id, to, reason }) {
-  const { order, changed } = await db.tx(async (client) => {
+export async function transition(deps, actor, { id, to, reason }) {
+  const { order, changed } = await deps.db.tx(async (client) => {
     const current = await lockOrder(client, id);
     if (!current) throw NO_ORDER();
     const refusal = check(current, to, actor);
@@ -66,6 +77,6 @@ export async function transition({ db }, actor, { id, to, reason }) {
     }
     return { order: await findOrder(client, id), changed: !isRepeat };
   });
-  if (changed) await onStatusChanged(order);
+  if (changed) await onStatusChanged(deps, order);
   return order;
 }

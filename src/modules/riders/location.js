@@ -34,9 +34,10 @@ redis.call('HSET', loc, 'lat', lat, 'lng', lng, 'ts', now)
 if ts ~= '' then redis.call('HSET', loc, 'client_ts', ts) end
 if speed then redis.call('HSET', loc, 'speed', speed) end
 redis.call('EXPIRE', loc, ttl)
-return { speed and tostring(speed) or false, redis.call('SMEMBERS', orders) }`;
+local cameOnline = not silent or silent > tonumber(onlineMs)
+return { speed and tostring(speed) or false, redis.call('SMEMBERS', orders), cameOnline and 1 or 0 }`;
 
-// One result per rider: { speedKmh, orders }, or null when the ping was older than the stored one.
+// One result per rider: { speedKmh, orders, cameOnline }, or null when the ping was older than the stored one.
 // speedKmh is null until there are two pings to compare. ts is the phone's clock in ms, optional.
 export async function recordLocation(redis, riders, now = Date.now()) {
   if (!riders.length) return [];
@@ -50,20 +51,32 @@ export async function recordLocation(redis, riders, now = Date.now()) {
   const replies = await pipeline.exec();
   const failed = replies.find(([err]) => err);
   if (failed) throw failed[0];
-  return replies.map(([, reply]) => reply && { speedKmh: reply[0] === null ? null : Number(reply[0]), orders: reply[1] });
+  return replies.map(([, reply]) => reply && { speedKmh: reply[0] === null ? null : Number(reply[0]), orders: reply[1], cameOnline: reply[2] === 1 });
 }
 
 const online = (seen, now) => seen !== null && now - Number(seen) <= OFFLINE_MS;
 
-// Nearest first. The limit is applied after silent riders are dropped, so they never use up a place.
+// Filtered inside Redis: a crowded circle holds thousands of silent riders, and sending them all here would block the connection.
+const NEAR = `
+local found = redis.call('GEOSEARCH', KEYS[1], 'FROMLONLAT', ARGV[1], ARGV[2], 'BYRADIUS', ARGV[3], 'km', 'ASC', 'WITHDIST')
+local oldest, limit, near = tonumber(ARGV[4]), tonumber(ARGV[5]), {}
+for _, rider in ipairs(found) do
+  if #near == limit then break end
+  local seen = redis.call('ZSCORE', KEYS[2], rider[1])
+  if seen and tonumber(seen) >= oldest then near[#near + 1] = rider end
+end
+return near`;
+
+// Nearest first. Silent riders never use up a place of the limit.
 export async function findNear(redis, { lat, lng }, radiusKm, limit, now = Date.now()) {
-  const found = await redis.geosearch(keys.geo, 'FROMLONLAT', lng, clampLat(lat), 'BYRADIUS', radiusKm, 'km', 'ASC', 'WITHDIST');
-  if (!found.length) return [];
-  const seen = await redis.zmscore(keys.seen, ...found.map(([id]) => id));
-  return found
-    .filter((_, i) => online(seen[i], now))
-    .slice(0, limit)
-    .map(([id, km]) => ({ id, distanceM: Math.round(km * 1000) }));
+  const near = await redis.eval(NEAR, 2, keys.geo, keys.seen, lng, clampLat(lat), radiusKm, now - OFFLINE_MS, limit);
+  return near.map(([id, km]) => ({ id, distanceM: Math.round(km * 1000) }));
+}
+
+// Null when the rider has not been heard from for an hour.
+export async function positionOf(redis, id) {
+  const [lat, lng] = await redis.hmget(keys.riderLocation(id), 'lat', 'lng');
+  return lat === null ? null : { lat: Number(lat), lng: Number(lng) };
 }
 
 export const isOnline = async (redis, id, now = Date.now()) => online(await redis.zscore(keys.seen, id), now);

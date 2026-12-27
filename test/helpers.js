@@ -2,6 +2,7 @@ import { buildApp } from '../src/app.js';
 import { loadConfig } from '../src/config.js';
 import { migrate } from '../src/db/migrate.js';
 import { createDb } from '../src/db/pool.js';
+import { createDispatchQueue } from '../src/modules/dispatch/queue.js';
 import { createRedis } from '../src/redis.js';
 
 export function testConfig() {
@@ -23,17 +24,18 @@ export async function openApp(t, overrides = {}) {
   const config = { ...testConfig(), ...overrides };
   const db = createDb(config);
   const redis = createRedis(config);
-  const app = await buildApp({ config, db, redis });
+  const queue = createDispatchQueue(redis); // no worker, so jobs only wait there
+  const app = await buildApp({ config, db, redis, queue });
   // t.after runs hooks in the order they were added, so a test's own hook would find the pool closed.
   const cleanups = [];
   t.after(async () => {
     try {
       for (const cleanup of cleanups) await cleanup();
     } finally {
-      await app.close(); redis.close(); await db.close();
+      await app.close(); await queue.close(); redis.close(); await db.close();
     }
   });
-  return { app, db, redis, config, beforeClose: (cleanup) => cleanups.push(cleanup) };
+  return { app, db, redis, queue, config, beforeClose: (cleanup) => cleanups.push(cleanup) };
 }
 
 // Usage: const { app, db, redis } = await testApp(t). Everything closes when the test ends.

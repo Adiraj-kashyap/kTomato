@@ -113,7 +113,7 @@ test('a ping returns the orders the rider carries, and the position expires', as
   const id = randomUUID();
   await redis.sadd(keys.riderOrders(id), 'order-1');
   const [result] = await recordLocation(redis, [{ id, ...place() }], T0);
-  assert.deepEqual(result, { speedKmh: null, orders: ['order-1'] });
+  assert.deepEqual(result, { speedKmh: null, orders: ['order-1'], cameOnline: true });
   assert.ok(await redis.ttl(keys.riderLocation(id)) > 3500);
   await redis.del(keys.riderOrders(id));
 });

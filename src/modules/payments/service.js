@@ -20,7 +20,8 @@ async function applyPayment(client, order, outcome, autoAccept) {
 }
 
 // The event must already have a valid signature.
-export async function receiveEvent({ db, config }, event) {
+export async function receiveEvent(deps, event) {
+  const { db, config } = deps;
   if (event.type !== 'payment.succeeded') return { duplicate: false };
   const { order_id, amount } = event.data;
   const body_hash = hashBody(event);
@@ -37,6 +38,6 @@ export async function receiveEvent({ db, config }, event) {
     if (Math.round(amount * 100) !== order.total_paise) throw new AppError(422, 'AMOUNT_MISMATCH', 'The amount is not the order total');
     return { duplicate: false, accepted: await applyPayment(client, order, outcome, config.autoAcceptOnPayment) };
   });
-  if (accepted) await onStatusChanged(accepted);
+  if (accepted) await onStatusChanged(deps, accepted);
   return { duplicate };
 }

@@ -1,12 +1,19 @@
 import { buildApp } from './app.js';
 import { loadConfig } from './config.js';
 import { createDb } from './db/pool.js';
+import { createDispatchQueue } from './modules/dispatch/queue.js';
+import { startSweeper } from './modules/dispatch/sweeper.js';
+import { startWorker } from './modules/dispatch/worker.js';
 import { createRedis } from './redis.js';
 
 const config = loadConfig();
 const db = createDb(config);
 const redis = createRedis(config);
-const app = await buildApp({ config, db, redis });
+const queue = createDispatchQueue(redis);
+const deps = { config, db, redis, queue };
+const app = await buildApp(deps);
+const worker = startWorker(deps);
+const stopSweeper = startSweeper(deps);
 
 let closing = false;
 async function shutdown(signal) {
@@ -14,7 +21,10 @@ async function shutdown(signal) {
   closing = true;
   app.log.info(`${signal}: closing`);
   setTimeout(() => process.exit(1), 9000).unref(); // the host kills us soon after this
+  stopSweeper();
   await app.close();
+  await worker.close(); // waits for running jobs
+  await queue.close();
   redis.close();
   await db.close();
 }

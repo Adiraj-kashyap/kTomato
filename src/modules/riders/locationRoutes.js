@@ -1,8 +1,10 @@
 import { LAT, LNG, UUID } from '../../lib/schemas.js';
 import { authenticate, requireRole, requireSelf } from '../auth/guards.js';
+import { wakeWaiting } from '../dispatch/service.js';
 import { forgetSilent, recordLocation } from './location.js';
 
 const CLEAN_EVERY_MS = 60_000;
+const MAX_CAPACITY = 10; // riders.capacity allows no more
 
 const schema = {
   tags: ['Riders'],
@@ -20,13 +22,15 @@ const schema = {
   response: { 200: { type: 'object', properties: { ok: { type: 'boolean' } } } },
 };
 
-export function locationRoutes(app, { redis }) {
+export function locationRoutes(app, deps) {
+  const { redis } = deps;
   const self = [authenticate, requireRole('rider'), requireSelf('id')];
 
   app.post('/api/riders/:id/location', { onRequest: self, schema }, async (req) => {
     const { lat = req.body.latitude, lng = req.body.longitude, ts } = req.body;
     const id = req.params.id.toLowerCase(); // Postgres ignores the case of a UUID, Redis keys do not
-    await recordLocation(redis.commands, [{ id, lat, lng, ts: typeof ts === 'number' ? ts : Date.parse(ts) }]);
+    const [ping] = await recordLocation(redis.commands, [{ id, lat, lng, ts: typeof ts === 'number' ? ts : Date.parse(ts) }]);
+    if (ping?.cameOnline) await wakeWaiting(deps, { lat, lng }, MAX_CAPACITY);
     return { ok: true };
   });
 

@@ -1,0 +1,84 @@
+import { afterCommit } from '../../lib/afterCommit.js';
+import { conflict, forbidden, notFound } from '../../lib/errors.js';
+import { keys } from '../../redis.js';
+import { findNear, positionOf } from '../riders/location.js';
+import { acceptOffer, closeOffer, findOffer, findWaiting, offerOrder, waitingNear } from './repo.js';
+
+// The wide ring is asked only when the near one has nobody free. The limits are high, because full riders are dropped later, in SQL.
+const RINGS = [{ km: 3, limit: 200 }, { km: 8, limit: 1000 }];
+const WIDEST_KM = RINGS.at(-1).km;
+const MAX_BUSY = 10;
+// The retries last longer than the sweeper's idle pause of 30 s. After that the sweeper repeats them.
+const RETRY_MS = [1000, 2000, 4000, 5000, 5000, 5000, 5000, 5000];
+export const LAST_ATTEMPT = RETRY_MS.length;
+
+// Several jobs may want the same riders. Each BUSY means others filled them, so look again at who is left.
+async function tryRing({ db, config }, orderId, near) {
+  let result = { outcome: 'FULL' };
+  for (let i = 0; i < MAX_BUSY && near.length; i++) {
+    result = await offerOrder(db, orderId, near, config.offerTtlSeconds);
+    if (result.outcome !== 'BUSY') break;
+  }
+  return result;
+}
+
+// Safe to run twice, or at the same time as itself: offerOrder checks everything again under the row lock.
+export async function dispatchOrder(deps, { orderId, attempt = 0 }) {
+  const { db, redis, queue, config } = deps;
+  const pickup = await findWaiting(db, orderId);
+  if (!pickup) return;
+  for (const { km, limit } of RINGS) {
+    const { outcome, offer } = await tryRing(deps, orderId, await findNear(redis.commands, pickup, km, limit));
+    if (outcome === 'CLOSED') return;
+    if (outcome === 'OFFERED') return queue.expireLater(offer, config.offerTtlSeconds);
+  }
+  if (attempt < LAST_ATTEMPT) await queue.dispatch([orderId], { tag: attempt + 1, attempt: attempt + 1, delay: RETRY_MS[attempt] });
+}
+
+// Room for `slots` more orders appeared here, so the oldest waiting orders nearby try again now.
+export const wakeWaiting = ({ db, queue }, point, slots) => afterCommit(async () =>
+  queue.dispatch(await waitingNear(db, point, WIDEST_KM, slots)));
+
+export const wakeNearRider = (deps, riderId, slots) => afterCommit(async () => {
+  const position = await positionOf(deps.redis.commands, riderId);
+  if (position) await wakeWaiting(deps, position, slots);
+});
+
+async function passOn(deps, offer, riderId) {
+  // The offer id as tag: a plain tag could be ignored, because the job that made this offer may still be finishing.
+  await deps.queue.dispatch([offer.order_id], { tag: offer.id });
+  await wakeNearRider(deps, riderId, 2); // one slot, but the oldest waiting order may be the one just passed on
+}
+
+export async function expireOffer(deps, { orderId, offerId }) {
+  const offer = { id: offerId, order_id: orderId };
+  const riderId = await closeOffer(deps.db, offer, 'EXPIRED');
+  if (riderId) await passOn(deps, offer, riderId);
+}
+
+async function ownOffer(db, riderId, id) {
+  const offer = await findOffer(db, id);
+  if (!offer) throw notFound('OFFER_NOT_FOUND', 'No such offer');
+  if (offer.rider_id !== riderId) throw forbidden('This offer belongs to someone else');
+  return { ...offer, id };
+}
+
+async function refuse(db, id) {
+  const { status, late, order_id } = await findOffer(db, id);
+  if (status === 'EXPIRED' || (status === 'PENDING' && late)) throw conflict('OFFER_EXPIRED', 'This offer has expired');
+  throw conflict('OFFER_NOT_OPEN', `This offer for order ${order_id} is ${status}`);
+}
+
+export async function accept({ db, redis }, riderId, offerId) {
+  const offer = await ownOffer(db, riderId, offerId);
+  if (!await acceptOffer(db, offer)) await refuse(db, offerId);
+  await afterCommit(() => redis.commands.sadd(keys.riderOrders(riderId), offer.order_id));
+  return { offer_id: offer.id, order_id: offer.order_id, status: 'ACCEPTED' };
+}
+
+export async function decline(deps, riderId, offerId) {
+  const offer = await ownOffer(deps.db, riderId, offerId);
+  if (!await closeOffer(deps.db, offer, 'DECLINED')) await refuse(deps.db, offerId);
+  await passOn(deps, offer, riderId);
+  return { offer_id: offer.id, order_id: offer.order_id, status: 'DECLINED' };
+}

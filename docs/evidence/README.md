@@ -45,7 +45,7 @@ Each is done in its module, after the feature works. At most 20 minutes each. Sk
 |---|---|---|---|---|
 | E01-location-write | M05 | Redis script | Postgres upsert | measured: Redis faster, p95 1.216 against 4.431 ms |
 | E02-redis-pipeline | M05 | one script, one trip | read then pipeline, one await per command | measured: script faster, p95 1.081 against 1.928 and 4.77 ms |
-| E03-nearest-rider | M05 | Redis GEOSEARCH | distance formula in Postgres | measured: no clear winner, p95 2.494 against 2.221 ms |
+| E03-nearest-rider | M05 | Redis GEOSEARCH | distance formula in Postgres | measured: Redis faster, p95 1.549 against 2.414 ms |
 | E04-live-updates | M07 | SSE | polling every 2 s: delay and requests per order | not measured yet |
 | E05-token-cache | M08 | verify every time | cached verified tokens | not measured yet |
 
@@ -64,3 +64,5 @@ One row when a feature or a tech choice is added, replaced or switched off. Newe
 | 27 Dec 2026 | M03 | Unique constraint for idempotency, row lock plus transition table for status changes | nothing | Correctness. Tests with 25 parallel creates and 20 rounds of READY against CANCELLED. Speed not compared |
 | 27 Dec 2026 | M04 | Signed webhook: HMAC over the raw bytes, event id as primary key | nothing | Correctness. Tests with 10 parallel repeats and 10 rounds of payment against cancel. Speed not compared |
 | 27 Dec 2026 | M05 | Rider positions in Redis, written by one script | a plain pipeline without speed | Faster than Postgres here (E01) and than two trips (E02). The nearest query has no clear winner (E03). It stays in Redis because the writes are there |
+| 27 Dec 2026 | M06 | BullMQ queue, worker and sweeper. Row locks and a load counter in Postgres decide | nothing | Correctness. Tests with 20 equal jobs at once, 50 orders for 10 places, and 100 rounds each of accept against expire and cancel. Speed not compared |
+| 27 Dec 2026 | M06 | `findNear` as one script that filters inside Redis | GEOSEARCH, then ZMSCORE from Node | 20 searches at once among 20,000 riders: all failed after 2 s before, all done in 0.5 s now. E03 p95 2.494 to 1.549 ms |

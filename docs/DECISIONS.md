@@ -21,3 +21,7 @@ Append only. Format: what, why, what it costs.
 **D9. Rate limits are per user, never per IP.** All judge traffic comes from one address.
 
 **D10. A ping is one Lua script in Redis, not a plain pipeline.** The speed and the late ping check need the stored ping. A pipeline cannot act on what it reads, so it would need a second trip, and two pings of one rider could overwrite each other. Measured in E02. Cost: about 25 lines of Lua.
+
+**D11. Failed dispatch jobs are not kept.** BullMQ ignores a new job while one with the same id is stored. A kept failure would block that order's later jobs. Failures go to the log, and the sweeper tries again.
+
+**D12. Adding a job never fails a request.** The order is already committed, so the request waits at most 2 s for Redis and then answers. The sweeper finds the order in Postgres later.
